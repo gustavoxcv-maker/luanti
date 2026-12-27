@@ -151,3 +151,4 @@ end
 
 assert(os.execute == nil)
 init_globals()
+dofile(core.get_mainmenu_path() .. DIR_DELIM .. "intro.lua")
