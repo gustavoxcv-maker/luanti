@@ -17,14 +17,6 @@ local function formspec(data)
 	local tela = "formspec_version[6]size[" .. dim ..
 		"]padding[0,0]bgcolor[#050712FF;both;#050712FF]"
 
-	-- Imagem 16:9 preenchendo a tela (corta as laterais em pe).
-	local proporcao = 2048 / 1152
-	local iw, ih = largura, largura / proporcao
-	if ih < 18 then ih, iw = 18, 18 * proporcao end
-	local iy = (18 - ih) / 2
-	-- Desliza devagar e emenda com a copia ao lado (loop).
-	-- So a panoramica do planeta, deslizando bem devagar
-	-- em loop infinito (duas copias emendadas).
 	local ph = 18
 	local pw = ph * 4.5
 	local off = data.offset or 0
