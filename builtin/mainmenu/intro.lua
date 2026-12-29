@@ -17,17 +17,10 @@ local function formspec(data)
 	local tela = "formspec_version[6]size[" .. dim ..
 		"]padding[0,0]bgcolor[#050712FF;both;#050712FF]"
 
-	local ph = 18
-	local pw = ph * 4.5
-	local off = data.offset or 0
-	data.limite = pw - largura
-	local fundo = ""
-	for i = 0, 1 do
-		fundo = fundo .. string.format(
-			"image[%.3f,%.2f;%.2f,%.2f;%s]",
-			i * pw - off, 0, pw, ph,
-			tex("planeta_panorama.jpg"))
-	end
+	local folha = data.folha or "pano_a.jpg"
+	local fundo = string.format(
+		"animated_image[0,0;%.2f,18;fundo;%s;7;900;1]",
+		largura, tex(folha))
 	if data.stage == 1 then
 		return tela .. fundo ..
 			"style[skip;border=false]button[0,0;" .. dim .. ";skip;]"
@@ -115,22 +108,12 @@ if core.after then
 	-- Panorama: anda um pouquinho a cada 100 ms, bem devagar.
 	local function passo()
 		if intro.data.fechado then return end
-		local limite = intro.data.limite or 41
-		intro.data.dir = intro.data.dir or 1
-		intro.data.offset = intro.data.offset + 0.012 * intro.data.dir
-		if intro.data.offset >= limite then
-			intro.data.offset = limite
-			intro.data.dir = -1
-		elseif intro.data.offset <= 0 then
-			intro.data.offset = 0
-			intro.data.dir = 1
-		end
-		intro.data.ceu = (intro.data.ceu or 1) % 3 + 1
-		intro.data.angulo = ((intro.data.angulo or 0) + 1) % 360
+		intro.data.folha = intro.data.folha == "pano_b.jpg"
+			and "pano_a.jpg" or "pano_b.jpg"
 		ui.update()
-		core.after(0.15, passo)
+		core.after(6.3, passo)
 	end
-	core.after(0.15, passo)
+	core.after(6.3, passo)
 end
 
 -- Configurações: tela cheia, interruptores e sem botões "Definir"
