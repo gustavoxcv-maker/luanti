@@ -26,7 +26,7 @@ local function formspec(data)
 		fundo = fundo .. string.format(
 			"image[%.3f,%.2f;%.2f,%.2f;%s]",
 			i * pw - off, 0, pw, ph,
-			tex("planeta_panorama.png"))
+			tex("planeta_panorama.jpg"))
 	end
 	if data.stage == 1 then
 		return tela .. fundo ..
@@ -75,6 +75,10 @@ local function buttons(dlg, fields)
 		return true
 	end
 	if fields.play then open_worlds(dlg) return true end
+	if fields.quit then
+		dlg.data.stage = 3 ui.update()
+		return true
+	end
 	return false
 end
 
@@ -113,7 +117,7 @@ if core.after then
 		if intro.data.fechado then return end
 		local limite = intro.data.limite or 41
 		intro.data.dir = intro.data.dir or 1
-		intro.data.offset = intro.data.offset + 0.003 * intro.data.dir
+		intro.data.offset = intro.data.offset + 0.012 * intro.data.dir
 		if intro.data.offset >= limite then
 			intro.data.offset = limite
 			intro.data.dir = -1
@@ -124,9 +128,9 @@ if core.after then
 		intro.data.ceu = (intro.data.ceu or 1) % 3 + 1
 		intro.data.angulo = ((intro.data.angulo or 0) + 1) % 360
 		ui.update()
-		core.after(0.45, passo)
+		core.after(0.15, passo)
 	end
-	core.after(0.45, passo)
+	core.after(0.15, passo)
 end
 
 -- Configurações: tela cheia, interruptores e sem botões "Definir"
