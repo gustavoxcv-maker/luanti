@@ -53,20 +53,23 @@ local function formspec(data)
 	-- a opacidade de 0 ate 255.
 	local logo_fs = string.format("image[%.2f,1;%.2f,%.2f;",
 		(largura - logo) / 2, logo, logo / 4.146) ..
-		tex("menu_header.png") ..
-		string.format("^[opacity:%d]", data.opacidade or 0)
+		core.formspec_escape(defaulttexturedir ..
+			string.format("menu_header.png^[opacity:%d]",
+				data.opacidade or 0)) .. "]"
 	return tela .. fundo .. logo_fs ..
 		string.format(
 			"style[play;border=false]image_button[%.2f,16.0;%.2f,%.2f;",
 			(largura - bw) / 2, bw, bw * 409 / 1371) ..
-		tex("botao_jogar.png") ..
-		string.format("^[opacity:%d]", data.opacidade_play or 0) ..
+		core.formspec_escape(defaulttexturedir ..
+			string.format("botao_jogar.png^[opacity:%d]",
+				data.opacidade_play or 0)) ..
 		";play;;false;false]" ..
 		string.format(
 			"style[config;border=false]image_button[%.2f,16.2;1.1,1.1;",
 			largura - 1.7) ..
-		tex("engrenagem.png") ..
-		string.format("^[opacity:%d]", data.opacidade_play or 0) ..
+		core.formspec_escape(defaulttexturedir ..
+			string.format("engrenagem.png^[opacity:%d]",
+				data.opacidade_play or 0)) ..
 		";config;;false;false]"
 end
 
