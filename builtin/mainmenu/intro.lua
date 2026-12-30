@@ -1,5 +1,8 @@
--- Abertura leve: UMA imagem do planeta deslizando devagar
--- (panorama), logo e PLAY por cima. Sem folhas de animacao.
+-- Abertura leve: ceu preto estrelado em loop e o planeta girando
+-- bem devagar (quadros ja girados, animados pelo motor), logo e
+-- PLAY por cima. Sem redesenhar a tela a cada passo.
+-- Configuracao so no inicio, pela engrenagem: no menu principal
+-- nao tem Settings; pra voltar ao inicio e apertar voltar.
 local main = ui.find_by_name("maintab")
 if not main then return end
 
@@ -17,10 +20,19 @@ local function formspec(data)
 	local tela = "formspec_version[6]size[" .. dim ..
 		"]padding[0,0]bgcolor[#050712FF;both;#050712FF]"
 
-	local folha = data.folha or "pano_a.jpg"
+	-- Ceu: folha com 3 quadros, troca a cada 900 ms (loop).
+	-- Planeta: folha com 12 quadros ja girados, 1 quadro a cada
+	-- 1350 ms = 1 grau a cada 5,4 segundos, ida e volta.
+	local folhas = {"planeta_ida_a.png", "planeta_ida_b.png",
+		"planeta_volta_a.png", "planeta_volta_b.png"}
+	local folha = folhas[data.folha or 1]
+	local cap_h = largura * 0.306
 	local fundo = string.format(
-		"animated_image[0,0;%.2f,18;fundo;%s;7;900;1]",
-		largura, tex(folha))
+		"animated_image[0,0;%.2f,18;ceu;%s;3;900;1]", largura,
+		tex("ceu_anim.jpg")) ..
+		string.format(
+		"animated_image[0,%.2f;%.2f,%.2f;planeta;%s;12;1350;1]",
+		18 - cap_h, largura, cap_h, tex(folha))
 	if data.stage == 1 then
 		return tela .. fundo ..
 			"style[skip;border=false]button[0,0;" .. dim .. ";skip;]"
@@ -36,15 +48,26 @@ local function formspec(data)
 	end
 
 	local logo = math.min(largura * 0.85, 16)
-	local bw = math.min(7, largura * 0.55)
-	return tela .. fundo ..
-		string.format("image[%.2f,1;%.2f,%.2f;",
-			(largura - logo) / 2, logo, logo / 4.146) ..
-		tex("menu_header.png") .. "]" ..
+	local bw = math.min(6, largura * 0.47)
+	-- Nome/logo aparece devagar, so no codigo, aumentando
+	-- a opacidade de 0 ate 255.
+	local logo_fs = string.format("image[%.2f,1;%.2f,%.2f;",
+		(largura - logo) / 2, logo, logo / 4.146) ..
+		tex("menu_header.png") ..
+		string.format("^[opacity:%d]", data.opacidade or 0)
+	return tela .. fundo .. logo_fs ..
 		string.format(
 			"style[play;border=false]image_button[%.2f,16.0;%.2f,%.2f;",
-			(largura - bw) / 2, bw, bw * 386 / 1400) ..
-		tex("botao_jogar.png") .. ";play;;false;false]"
+			(largura - bw) / 2, bw, bw * 409 / 1371) ..
+		tex("botao_jogar.png") ..
+		string.format("^[opacity:%d]", data.opacidade_play or 0) ..
+		";play;;false;false]" ..
+		string.format(
+			"style[config;border=false]image_button[%.2f,16.2;1.1,1.1;",
+			largura - 1.7) ..
+		tex("engrenagem.png") ..
+		string.format("^[opacity:%d]", data.opacidade_play or 0) ..
+		";config;;false;false]"
 end
 
 local function open_worlds(dlg)
@@ -53,9 +76,39 @@ local function open_worlds(dlg)
 	main:set_tab("local")
 end
 
+local function fade_logo(dlg)
+	-- Logo primeiro, PLAY depois: opacidade aumentando no codigo.
+	dlg.data.opacidade = 0
+	dlg.data.opacidade_play = 0
+	local function passo_play()
+		if dlg.data.fechado then return end
+		dlg.data.opacidade_play =
+			math.min(255, (dlg.data.opacidade_play or 0) + 16)
+		ui.update()
+		if dlg.data.opacidade_play < 255 then
+			core.after(0.12, passo_play)
+		end
+	end
+	local function passo()
+		if dlg.data.fechado then return end
+		dlg.data.opacidade = math.min(255, (dlg.data.opacidade or 0) + 16)
+		ui.update()
+		if dlg.data.opacidade < 255 then
+			core.after(0.12, passo)
+		else
+			core.after(0.3, passo_play)
+		end
+	end
+	core.after(0.12, passo)
+end
+
 local function buttons(dlg, fields)
 	if dlg.data.stage == 1 then
-		if fields.skip then dlg.data.stage = 2 ui.update() end
+		if fields.skip then
+			dlg.data.stage = 2
+			if core.after then fade_logo(dlg) end
+			ui.update()
+		end
 		return true
 	end
 	if dlg.data.stage == 3 then
@@ -68,6 +121,12 @@ local function buttons(dlg, fields)
 		return true
 	end
 	if fields.play then open_worlds(dlg) return true end
+	if fields.config then
+		dlg.data.fechado = true
+		dlg:delete()
+		main:set_tab("settings")
+		return true
+	end
 	if fields.quit then
 		dlg.data.stage = 3 ui.update()
 		return true
@@ -102,18 +161,19 @@ if core.after then
 	core.after(5, function()
 		if intro.data.stage == 1 and not intro.data.fechado then
 			intro.data.stage = 2
+			fade_logo(intro)
 			ui.update()
 		end
 	end)
-	-- Panorama: anda um pouquinho a cada 100 ms, bem devagar.
+	-- Troca a folha do planeta so quando ela termina:
+	-- 12 quadros x 1,35 s = 16,2 s por folha, ida e volta.
 	local function passo()
 		if intro.data.fechado then return end
-		intro.data.folha = intro.data.folha == "pano_b.jpg"
-			and "pano_a.jpg" or "pano_b.jpg"
+		intro.data.folha = ((intro.data.folha or 1) % 4) + 1
 		ui.update()
-		core.after(6.3, passo)
+		core.after(16.2, passo)
 	end
-	core.after(6.3, passo)
+	core.after(16.2, passo)
 end
 
 -- Configurações: tela cheia, interruptores e sem botões "Definir"
