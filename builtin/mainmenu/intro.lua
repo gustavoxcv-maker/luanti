@@ -19,11 +19,14 @@ end
 -- usa um trabalho async que espera e chama de volta.
 local function esperar(segundos, func)
 	if core.handle_async then
-		core.handle_async(function(tempo)
+		-- A documentacao do menu pede os parametros numa
+		-- tabela: async_job recebe essa tabela.
+		core.handle_async(function(params)
+			local tempo = params[1]
 			local inicio = os.clock()
 			while os.clock() - inicio < tempo do end
 			return true
-		end, segundos, function()
+		end, {segundos}, function()
 			func()
 		end)
 	elseif core.after then
@@ -190,21 +193,24 @@ intro.data.folha = 1
 -- Troca a folha das estacoes no fim de cada uma (7 quadros x
 -- 2 s = 14 s; a ultima, 5 quadros = 10 s) e volta pra
 -- primeira: loop de 108 segundos, sem tempo extra.
-local function trocar_folha()
+local function trocar_folha(espera_inicial)
 	if intro.data.fechado then return end
 	local quadros = {7, 7, 7, 7, 7, 7, 7, 5}
 	local atual = intro.data.folha or 1
-	esperar(quadros[atual] * 2, function()
+	esperar(espera_inicial or quadros[atual] * 2, function()
 		intro.data.folha = atual % 8 + 1
 		ui.update()
 		trocar_folha()
 	end)
 end
-trocar_folha()
+-- Logo e PLAY param primeiro (3,4 s); so depois comeca a
+-- troca de folha, descontando esse tempo da primeira folha
+-- (14 - 3,4 = 10,6 s), pra nao atrasar as estacoes.
 esperar(3.4, function()
 	intro.data.logo_pronto = true
 	intro.data.play_pronto = true
 	ui.update()
+	trocar_folha(10.6)
 end)
 -- Sem o tema do Mineclonia no menu principal: sem nome no
 -- canto, sem logo dele e sem o fundo dele.
