@@ -89,11 +89,15 @@ local function get_formspec(self)
 	local folha = (intro_dlg and intro_dlg.data.folha) or 1
 	formspec = formspec .. string.format(
 		"style[fundo_loop;noclip=true]" ..
-		"animated_image[-12,-6;40,18;fundo_loop;%s;%d;2000;1]",
+		"animated_image[-5,-3;26,14.6;fundo_loop;%s;%d;2000;1]",
 		core.formspec_escape(defaulttexturedir ..
 			"climas_anim_" .. folhas[folha] .. ".jpg"),
 		quadros[folha])
-	formspec = formspec .. ("bgcolor[;neither]container[0,%f]box[0,0;%f,%f;#0000008C]"):format(
+	-- Opcao de opacidade da caixa do menu: 0 = transparente,
+	-- 1 = solida. Muda so esse numero.
+	local OPACIDADE_MENU = 0.55
+	local alfa = string.format("%02X", math.floor(OPACIDADE_MENU * 255))
+	formspec = formspec .. ("bgcolor[;neither]container[0,%f]box[0,0;%f,%f;#000000" .. alfa .. "]"):format(
 			TABHEADER_H, orig_tsize.width, orig_tsize.height)
 	formspec = formspec .. self:tab_header(tab_header_size) .. content
 
