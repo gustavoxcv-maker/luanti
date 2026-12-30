@@ -48,45 +48,32 @@ local function formspec(data)
 	local bw = math.min(6, largura * 0.47)
 	-- Nome/logo aparece devagar, so no codigo, aumentando
 	-- sem opacidade: no aparelho virou retangulo cinza.
-	local logo_fs
-	if data.logo_pronto then
-		logo_fs = string.format("image[%.2f,1;%.2f,%.2f;",
-			(largura - logo) / 2, logo, logo / 4.146) ..
-			tex("menu_header.png") .. "]"
-	else
-		logo_fs = string.format(
-			"animated_image[%.2f,1;%.2f,%.2f;logo;%s;8;200;1]",
-			(largura - logo) / 2, logo, logo / 4.146,
-			tex("logo_anim.png"))
-	end
-	local play_fs
-	if data.play_pronto then
-		play_fs = string.format(
-			"style[play;border=false]image_button[%.2f,16.0;%.2f,%.2f;",
-			(largura - bw) / 2, bw, bw * 409 / 1371) ..
-			tex("botao_jogar.png") .. ";play;;false;false]"
-	elseif data.logo_pronto then
-		play_fs = string.format(
-			"animated_image[%.2f,16.0;%.2f,%.2f;playanim;%s;8;200;1]",
-			(largura - bw) / 2, bw, bw * 409 / 1371,
-			tex("play_anim.png")) ..
-			string.format(
-				"style[play;border=false]button[%.2f,16.0;%.2f,%.2f;play;]",
-				(largura - bw) / 2, bw, bw * 409 / 1371)
-	else
-		play_fs = ""
-	end
-	return tela .. fundo .. logo_fs .. play_fs ..
-		(data.play_pronto and string.format(
-			"style[config;border=false]image_button[%.2f,16.2;1.1,1.1;",
-			largura - 1.7) ..
-			tex("engrenagem.png") .. ";config;;false;false]" or "")
+	local logo_fs = string.format(
+		"animated_image[%.2f,1;%.2f,%.2f;logo;%s;8;200;1]",
+		(largura - logo) / 2, logo, logo / 4.146,
+		tex("logo_anim.png"))
+	-- PLAY e engrenagem tem atraso desenhado na folha (quadros
+	-- transparentes primeiro): aparecem sozinhos depois do logo,
+	-- sem depender de timer nem de clique na tela.
+	local play_fs = string.format(
+		"animated_image[%.2f,16.0;%.2f,%.2f;playanim;%s;8;400;1]",
+		(largura - bw) / 2, bw, bw * 409 / 1371,
+		tex("play_anim.png")) ..
+		string.format(
+			"style[play;border=false]button[%.2f,16.0;%.2f,%.2f;play;]",
+			(largura - bw) / 2, bw, bw * 409 / 1371)
+	local gear_fs = string.format(
+		"style[config;border=false]image_button[%.2f,16.2;1.1,1.1;",
+		largura - 1.7) ..
+		tex("engrenagem.png") .. ";config;;false;false]"
+	return tela .. fundo .. logo_fs .. play_fs .. gear_fs
 end
 
 local function open_worlds(dlg)
-	dlg.data.fechado = true
-	dlg:delete()
+	dlg:hide()
 	main:set_tab("local")
+	main:show()
+	ui.update()
 end
 
 local function mostrar(dlg)
@@ -127,9 +114,11 @@ local function buttons(dlg, fields)
 	end
 	if fields.play then open_worlds(dlg) return true end
 	if fields.config then
-		dlg.data.fechado = true
-		dlg:delete()
-		main:set_tab("settings")
+		dlg:hide()
+		local cfg = create_settings_dlg()
+		cfg:set_parent(dlg)
+		cfg:show()
+		ui.update()
 		return true
 	end
 	if fields.quit then
@@ -154,7 +143,7 @@ local function events(dlg, event)
 end
 
 local intro = dialog_create("intro", formspec, buttons, events)
-intro.data.stage = 1
+intro.data.stage = 2
 intro.data.offset = 0
 intro.data.folha = 1
 
@@ -175,6 +164,52 @@ local function trocar_folha()
 	end
 end
 trocar_folha()
+-- Sem o tema do Mineclonia no menu principal: sem nome no
+-- canto, sem logo dele e sem o fundo dele.
+if mm_game_theme then
+	mm_game_theme.set_game = function()
+		mm_game_theme.set_engine()
+	end
+	mm_game_theme.set_engine()
+end
+-- Fundo do menu principal tambem em loop das estacoes,
+-- atras das abas, usando as mesmas folhas da abertura.
+if main.get_formspec then
+	local original_fs = main.get_formspec
+	main.get_formspec = function(self)
+		local fs = original_fs(self)
+		if fs == "" then return fs end
+		local folhas = {"a", "b", "c", "d", "e", "f", "g", "h"}
+		local quadros = {7, 7, 7, 7, 7, 7, 7, 5}
+		local folha = intro.data.folha or 1
+		local fundo_loop = string.format(
+			"style[fundo_loop;noclip=true]" ..
+			"animated_image[-12,-6;40,18;fundo_loop;%s;%d;2000;1]",
+			tex("climas_anim_" .. folhas[folha] .. ".jpg"),
+			quadros[folha])
+		-- entra logo depois do size[...] do menu
+		return (fs:gsub("(size%[[^%]]*%])", "%1" .. fundo_loop:gsub("%%", "%%%%"), 1))
+	end
+end
+-- Configuracao so no inicio, pela engrenagem: tira o botao
+-- Settings do menu principal.
+if main.set_end_button then main:set_end_button(nil) end
+-- Voltar no menu principal: volta primeiro pro inicio com
+-- PLAY, sem perguntar sair. No inicio, voltar de novo
+-- pergunta SIM/NAO (stage 3).
+if main.set_global_event_handler then
+	main:set_global_event_handler(function(tabview, event)
+		if event == "MenuQuit" then
+			tabview:hide()
+			intro.data.stage = 2
+			intro.data.fechado = false
+			intro:show()
+			ui.update()
+			return true
+		end
+		return true
+	end)
+end
 intro:set_parent(main)
 main:hide()
 intro:show()
@@ -206,8 +241,19 @@ if criar_config then
 			local fs = original(...)
 			fs = fs:gsub("\\%]", "\1"):gsub("\\;", "\2")
 			fs = fs:gsub("padding%[[^%]]*%]", ""):gsub("bgcolor%[[^%]]*%]", "")
+			-- Configuracoes tambem abrem sobre o fundo em
+			-- loop das estacoes, igual a abertura.
+			local folhas = {"a", "b", "c", "d", "e", "f", "g", "h"}
+			local quadros = {7, 7, 7, 7, 7, 7, 7, 5}
+			local folha = intro.data.folha or 1
+			local fundo_cfg = string.format(
+				"style[fundo_cfg;noclip=true]" ..
+				"animated_image[-12,-6;40,18;fundo_cfg;%s;%d;2000;1]",
+				tex("climas_anim_" .. folhas[folha] .. ".jpg"),
+				quadros[folha])
 			fs = fs:gsub("(size%[[^%]]*%])",
-				"%1padding[0.01,0.01]bgcolor[#1E1E1EFF;both;#121212FF]", 1)
+				"%1padding[0.01,0.01]bgcolor[;neither]" ..
+				fundo_cfg:gsub("%%", "%%%%"), 1)
 
 			fs = fs:gsub("checkbox%[([^,;]+),([^;]+);([^;%]]+);([^;%]]*);?([^%]]*)%]",
 				function(x, y, nome, texto, marcado)
