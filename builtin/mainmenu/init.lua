@@ -49,12 +49,16 @@ local tabs = {
 
 local function main_event_handler(tabview, event)
 	if event == "MenuQuit" then
-		local show_dialog = core.settings:get_bool("enable_esc_dialog")
-		if not ui.childlist["mainmenu_quit_confirm"] and show_dialog then
+		-- Voltar no menu principal: volta primeiro pro inicio
+		-- com PLAY (abertura), sem perguntar sair. No inicio,
+		-- voltar de novo pergunta SIM/NAO.
+		local intro = ui.find_by_name("intro")
+		if intro then
 			tabview:hide()
-			local dlg = create_exit_dialog()
-			dlg:set_parent(tabview)
-			dlg:show()
+			intro.data.stage = 2
+			intro.data.fechado = false
+			intro:show()
+			ui.update()
 		else
 			core.close()
 		end
@@ -123,18 +127,8 @@ local function init_globals()
 		tv_main:set_tab(last_tab)
 	end
 
-	tv_main:set_end_button({
-		icon = defaulttexturedir .. "settings_btn.png",
-		label = fgettext("Settings"),
-		name = "open_settings",
-		on_click = function(tabview)
-			local dlg = create_settings_dlg()
-			dlg:set_parent(tabview)
-			tabview:hide()
-			dlg:show()
-			return true
-		end,
-	})
+	-- Sem Settings no menu principal: configuracao so no
+	-- inicio, pela engrenagem da abertura.
 
 	ui.set_default("maintab")
 	tv_main:show()

@@ -172,25 +172,6 @@ if mm_game_theme then
 	end
 	mm_game_theme.set_engine()
 end
--- Fundo do menu principal tambem em loop das estacoes,
--- atras das abas, usando as mesmas folhas da abertura.
-if main.get_formspec then
-	local original_fs = main.get_formspec
-	main.get_formspec = function(self)
-		local fs = original_fs(self)
-		if fs == "" then return fs end
-		local folhas = {"a", "b", "c", "d", "e", "f", "g", "h"}
-		local quadros = {7, 7, 7, 7, 7, 7, 7, 5}
-		local folha = intro.data.folha or 1
-		local fundo_loop = string.format(
-			"style[fundo_loop;noclip=true]" ..
-			"animated_image[-12,-6;40,18;fundo_loop;%s;%d;2000;1]",
-			tex("climas_anim_" .. folhas[folha] .. ".jpg"),
-			quadros[folha])
-		-- entra logo depois do size[...] do menu
-		return (fs:gsub("(size%[[^%]]*%])", "%1" .. fundo_loop:gsub("%%", "%%%%"), 1))
-	end
-end
 -- Configuracao so no inicio, pela engrenagem: tira o botao
 -- Settings do menu principal.
 if main.set_end_button then main:set_end_button(nil) end
