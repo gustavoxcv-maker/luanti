@@ -82,6 +82,17 @@ local function get_formspec(self)
 	end
 
 	local formspec = (prepend or "")
+	-- Fundo em loop das estacoes atras do menu principal.
+	local folhas = {"a", "b", "c", "d", "e", "f", "g", "h"}
+	local quadros = {7, 7, 7, 7, 7, 7, 7, 5}
+	local intro_dlg = ui.find_by_name("intro")
+	local folha = (intro_dlg and intro_dlg.data.folha) or 1
+	formspec = formspec .. string.format(
+		"style[fundo_loop;noclip=true]" ..
+		"animated_image[-12,-6;40,18;fundo_loop;%s;%d;2000;1]",
+		core.formspec_escape(defaulttexturedir ..
+			"climas_anim_" .. folhas[folha] .. ".jpg"),
+		quadros[folha])
 	formspec = formspec .. ("bgcolor[;neither]container[0,%f]box[0,0;%f,%f;#0000008C]"):format(
 			TABHEADER_H, orig_tsize.width, orig_tsize.height)
 	formspec = formspec .. self:tab_header(tab_header_size) .. content
