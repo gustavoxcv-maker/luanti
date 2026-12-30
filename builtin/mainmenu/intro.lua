@@ -1,6 +1,6 @@
--- Abertura leve: ceu preto estrelado em loop e o planeta girando
--- bem devagar (quadros ja girados, animados pelo motor), logo e
--- PLAY por cima. Sem redesenhar a tela a cada passo.
+-- Abertura das estacoes: paisagem de cerejeira mudando de clima
+-- em loop de 54 quadros (108 segundos, 2 s por quadro), logo e
+-- PLAY por cima. Sem folhas caindo e sem comando de opacidade.
 -- Configuracao so no inicio, pela engrenagem: no menu principal
 -- nao tem Settings; pra voltar ao inicio e apertar voltar.
 local main = ui.find_by_name("maintab")
@@ -8,13 +8,6 @@ if not main then return end
 
 local function tex(nome)
 	return core.formspec_escape(defaulttexturedir .. nome)
-end
-
--- Opacidade separada, pra usar em qualquer imagem:
--- fade("arquivo.png", 0) invisivel, fade("arquivo.png", 255) visivel.
-local function fade(nome, opacidade)
-	return core.formspec_escape(defaulttexturedir ..
-		string.format("%s^[opacity:%d]", nome, opacidade or 255))
 end
 
 local function formspec(data)
@@ -27,19 +20,16 @@ local function formspec(data)
 	local tela = "formspec_version[6]size[" .. dim ..
 		"]padding[0,0]bgcolor[#050712FF;both;#050712FF]"
 
-	-- Ceu: folha com 3 quadros, troca a cada 900 ms (loop).
-	-- Planeta: folha com 12 quadros ja girados, 1 quadro a cada
-	-- 1350 ms = 1 grau a cada 5,4 segundos, ida e volta.
-	local folhas = {"planeta_ida_a.png", "planeta_ida_b.png",
-		"planeta_volta_a.png", "planeta_volta_b.png"}
-	local folha = folhas[data.folha or 1]
-	local cap_h = largura * 0.306
+	-- Fundo: 8 folhas de quadros das estacoes (a-g com 7 quadros,
+	-- h com 5 = 54 quadros). O motor anima cada folha; o codigo
+	-- troca de folha no fim de cada uma e volta pra primeira.
+	local folhas = {"a", "b", "c", "d", "e", "f", "g", "h"}
+	local quadros = {7, 7, 7, 7, 7, 7, 7, 5}
+	local folha = data.folha or 1
 	local fundo = string.format(
-		"animated_image[0,0;%.2f,18;ceu;%s;3;900;1]", largura,
-		tex("ceu_anim.jpg")) ..
-		string.format(
-		"animated_image[0,%.2f;%.2f,%.2f;planeta;%s;12;1350;1]",
-		18 - cap_h, largura, cap_h, tex(folha))
+		"animated_image[0,0;%.2f,18;estacoes;%s;%d;2000;1]",
+		largura, tex("climas_anim_" .. folhas[folha] .. ".jpg"),
+		quadros[folha])
 	if data.stage == 1 then
 		return tela .. fundo ..
 			"style[skip;border=false]button[0,0;" .. dim .. ";skip;]"
@@ -57,21 +47,40 @@ local function formspec(data)
 	local logo = math.min(largura * 0.85, 16)
 	local bw = math.min(6, largura * 0.47)
 	-- Nome/logo aparece devagar, so no codigo, aumentando
-	-- a opacidade de 0 ate 255.
-	local logo_fs = string.format("image[%.2f,1;%.2f,%.2f;",
-		(largura - logo) / 2, logo, logo / 4.146) ..
-fade("menu_header.png", data.opacidade or 0) .. "]"
-	return tela .. fundo .. logo_fs ..
-		string.format(
+	-- sem opacidade: no aparelho virou retangulo cinza.
+	local logo_fs
+	if data.logo_pronto then
+		logo_fs = string.format("image[%.2f,1;%.2f,%.2f;",
+			(largura - logo) / 2, logo, logo / 4.146) ..
+			tex("menu_header.png") .. "]"
+	else
+		logo_fs = string.format(
+			"animated_image[%.2f,1;%.2f,%.2f;logo;%s;8;200;1]",
+			(largura - logo) / 2, logo, logo / 4.146,
+			tex("logo_anim.png"))
+	end
+	local play_fs
+	if data.play_pronto then
+		play_fs = string.format(
 			"style[play;border=false]image_button[%.2f,16.0;%.2f,%.2f;",
 			(largura - bw) / 2, bw, bw * 409 / 1371) ..
-fade("botao_jogar.png", data.opacidade_play or 0) ..
-		";play;;false;false]" ..
-		string.format(
+			tex("botao_jogar.png") .. ";play;;false;false]"
+	elseif data.logo_pronto then
+		play_fs = string.format(
+			"animated_image[%.2f,16.0;%.2f,%.2f;playanim;%s;8;200;1]",
+			(largura - bw) / 2, bw, bw * 409 / 1371,
+			tex("play_anim.png")) ..
+			string.format(
+				"style[play;border=false]button[%.2f,16.0;%.2f,%.2f;play;]",
+				(largura - bw) / 2, bw, bw * 409 / 1371)
+	else
+		play_fs = ""
+	end
+	return tela .. fundo .. logo_fs .. play_fs ..
+		(data.play_pronto and string.format(
 			"style[config;border=false]image_button[%.2f,16.2;1.1,1.1;",
 			largura - 1.7) ..
-fade("engrenagem.png", data.opacidade_play or 0) ..
-		";config;;false;false]"
+			tex("engrenagem.png") .. ";config;;false;false]" or "")
 end
 
 local function open_worlds(dlg)
@@ -80,37 +89,29 @@ local function open_worlds(dlg)
 	main:set_tab("local")
 end
 
-local function fade_logo(dlg)
-	-- Logo primeiro, PLAY depois: opacidade aumentando no codigo.
-	dlg.data.opacidade = 0
-	dlg.data.opacidade_play = 0
-	local function passo_play()
-		if dlg.data.fechado then return end
-		dlg.data.opacidade_play =
-			math.min(255, (dlg.data.opacidade_play or 0) + 16)
-		ui.update()
-		if dlg.data.opacidade_play < 255 then
-			core.after(0.12, passo_play)
-		end
+local function mostrar(dlg)
+	if not core.after then
+		dlg.data.logo_pronto = true
+		dlg.data.play_pronto = true
+		return
 	end
-	local function passo()
+	core.after(1.7, function()
 		if dlg.data.fechado then return end
-		dlg.data.opacidade = math.min(255, (dlg.data.opacidade or 0) + 16)
+		dlg.data.logo_pronto = true
 		ui.update()
-		if dlg.data.opacidade < 255 then
-			core.after(0.12, passo)
-		else
-			core.after(0.3, passo_play)
-		end
-	end
-	core.after(0.12, passo)
+		core.after(1.7, function()
+			if dlg.data.fechado then return end
+			dlg.data.play_pronto = true
+			ui.update()
+		end)
+	end)
 end
 
 local function buttons(dlg, fields)
 	if dlg.data.stage == 1 then
 		if fields.skip then
 			dlg.data.stage = 2
-			if core.after then fade_logo(dlg) end
+			mostrar(dlg)
 			ui.update()
 		end
 		return true
@@ -155,6 +156,25 @@ end
 local intro = dialog_create("intro", formspec, buttons, events)
 intro.data.stage = 1
 intro.data.offset = 0
+intro.data.folha = 1
+
+-- Troca a folha das estacoes no fim de cada uma (7 quadros x
+-- 2 s = 14 s; a ultima, 5 quadros = 10 s) e volta pra
+-- primeira: loop de 108 segundos, sem tempo extra.
+local function trocar_folha()
+	if intro.data.fechado then return end
+	local quadros = {7, 7, 7, 7, 7, 7, 7, 5}
+	local atual = intro.data.folha or 1
+	if core.after then
+		core.after(quadros[atual] * 2, function()
+			if intro.data.fechado then return end
+			intro.data.folha = atual % 8 + 1
+			ui.update()
+			trocar_folha()
+		end)
+	end
+end
+trocar_folha()
 intro:set_parent(main)
 main:hide()
 intro:show()
@@ -165,19 +185,11 @@ if core.after then
 	core.after(5, function()
 		if intro.data.stage == 1 and not intro.data.fechado then
 			intro.data.stage = 2
-			fade_logo(intro)
+			mostrar(intro)
 			ui.update()
 		end
 	end)
-	-- Troca a folha do planeta so quando ela termina:
-	-- 12 quadros x 1,35 s = 16,2 s por folha, ida e volta.
-	local function passo()
-		if intro.data.fechado then return end
-		intro.data.folha = ((intro.data.folha or 1) % 4) + 1
-		ui.update()
-		core.after(16.2, passo)
-	end
-	core.after(16.2, passo)
+
 end
 
 -- Configurações: tela cheia, interruptores e sem botões "Definir"
