@@ -6,6 +6,31 @@
 local main = ui.find_by_name("maintab")
 if not main then return end
 
+-- Opcao de opacidade reutilizavel: devolve a cor com o
+-- nivel pedido (0 = transparente, 1 = solido), pra usar
+-- em qualquer caixa/elemento do codigo.
+local function opacidade(cor, nivel)
+	local alfa = string.format("%02X",
+		math.floor(math.max(0, math.min(1, nivel or 1)) * 255))
+	return cor .. alfa
+end
+
+-- Espera no menu principal: core.after nao roda aqui, entao
+-- usa um trabalho async que espera e chama de volta.
+local function esperar(segundos, func)
+	if core.handle_async then
+		core.handle_async(function(tempo)
+			local inicio = os.clock()
+			while os.clock() - inicio < tempo do end
+			return true
+		end, segundos, function()
+			func()
+		end)
+	elseif core.after then
+		core.after(segundos, func)
+	end
+end
+
 local function tex(nome)
 	return core.formspec_escape(defaulttexturedir .. nome)
 end
@@ -36,7 +61,7 @@ local function formspec(data)
 	end
 	if data.stage == 3 then
 		return tela .. fundo ..
-			"box[" .. (largura/2-6) .. ",6;12,5;#121212FF]" ..
+			"box[" .. (largura/2-6) .. ",6;12,5;" .. opacidade("#121212", 0.9) .. "]" ..
 			"label[" .. (largura/2-2.2) .. ",7.5;Quer sair do jogo?]" ..
 			"style[sim;border=false;bgcolor=#3CA52A]button[" ..
 			(largura/2-5) .. ",9.5;4.5,1.2;sim;SIM]" ..
@@ -48,20 +73,35 @@ local function formspec(data)
 	local bw = math.min(6, largura * 0.47)
 	-- Nome/logo aparece devagar, so no codigo, aumentando
 	-- sem opacidade: no aparelho virou retangulo cinza.
-	local logo_fs = string.format(
-		"animated_image[%.2f,1;%.2f,%.2f;logo;%s;8;200;1]",
-		(largura - logo) / 2, logo, logo / 4.146,
-		tex("logo_anim.png"))
+	local logo_fs
+	if data.logo_pronto then
+		logo_fs = string.format("image[%.2f,1;%.2f,%.2f;",
+			(largura - logo) / 2, logo, logo / 4.146) ..
+			tex("menu_header.png") .. "]"
+	else
+		logo_fs = string.format(
+			"animated_image[%.2f,1;%.2f,%.2f;logo;%s;8;200;1]",
+			(largura - logo) / 2, logo, logo / 4.146,
+			tex("logo_anim.png"))
+	end
 	-- PLAY e engrenagem tem atraso desenhado na folha (quadros
 	-- transparentes primeiro): aparecem sozinhos depois do logo,
 	-- sem depender de timer nem de clique na tela.
-	local play_fs = string.format(
-		"animated_image[%.2f,16.0;%.2f,%.2f;playanim;%s;8;400;1]",
-		(largura - bw) / 2, bw, bw * 409 / 1371,
-		tex("play_anim.png")) ..
-		string.format(
-			"style[play;border=false]button[%.2f,16.0;%.2f,%.2f;play;]",
-			(largura - bw) / 2, bw, bw * 409 / 1371)
+	local play_fs
+	if data.play_pronto then
+		play_fs = string.format(
+			"style[play;border=false]image_button[%.2f,16.0;%.2f,%.2f;",
+			(largura - bw) / 2, bw, bw * 409 / 1371) ..
+			tex("botao_jogar.png") .. ";play;;false;false]"
+	else
+		play_fs = string.format(
+			"animated_image[%.2f,16.0;%.2f,%.2f;playanim;%s;8;400;1]",
+			(largura - bw) / 2, bw, bw * 409 / 1371,
+			tex("play_anim.png")) ..
+			string.format(
+				"style[play;border=false]button[%.2f,16.0;%.2f,%.2f;play;]",
+				(largura - bw) / 2, bw, bw * 409 / 1371)
+	end
 	local gear_fs = string.format(
 		"style[config;border=false]image_button[%.2f,16.2;1.1,1.1;",
 		largura - 1.7) ..
@@ -154,16 +194,18 @@ local function trocar_folha()
 	if intro.data.fechado then return end
 	local quadros = {7, 7, 7, 7, 7, 7, 7, 5}
 	local atual = intro.data.folha or 1
-	if core.after then
-		core.after(quadros[atual] * 2, function()
-			if intro.data.fechado then return end
-			intro.data.folha = atual % 8 + 1
-			ui.update()
-			trocar_folha()
-		end)
-	end
+	esperar(quadros[atual] * 2, function()
+		intro.data.folha = atual % 8 + 1
+		ui.update()
+		trocar_folha()
+	end)
 end
 trocar_folha()
+esperar(3.4, function()
+	intro.data.logo_pronto = true
+	intro.data.play_pronto = true
+	ui.update()
+end)
 -- Sem o tema do Mineclonia no menu principal: sem nome no
 -- canto, sem logo dele e sem o fundo dele.
 if mm_game_theme then
@@ -229,7 +271,7 @@ if criar_config then
 			local folha = intro.data.folha or 1
 			local fundo_cfg = string.format(
 				"style[fundo_cfg;noclip=true]" ..
-				"animated_image[-12,-6;40,18;fundo_cfg;%s;%d;2000;1]",
+				"animated_image[-5,-3;26,14.6;fundo_cfg;%s;%d;2000;1]",
 				tex("climas_anim_" .. folhas[folha] .. ".jpg"),
 				quadros[folha])
 			fs = fs:gsub("(size%[[^%]]*%])",
