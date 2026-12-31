@@ -378,7 +378,7 @@ if core.set_formspec_prepend then
 		textura_botao("ui_botao_hover.png") ..
 		";bgimg_pressed=" ..
 		textura_botao("ui_botao_verde_pressionado.png") ..
-		";bgimg_middle=12,12,-12,-12;border=false;textcolor=#3F3F3F]" ..
+		";bgimg_middle=12,12,-12,-12;border=false;textcolor=#3F3F3F;bgcolor=#FFFFFF;bgcolor_hovered=#FFFFFF;bgcolor_pressed=#FFFFFF]" ..
 		"style_type[box;bgimg=" .. defaulttexturedir ..
 		"ui_caixa.png;bgimg_middle=4,4,-4,-4]")
 end
