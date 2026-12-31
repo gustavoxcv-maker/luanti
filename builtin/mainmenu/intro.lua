@@ -18,10 +18,26 @@ end
 -- Espera no menu principal: core.after nao roda aqui, entao
 -- usa um trabalho async que espera e chama de volta.
 local function esperar(segundos, func)
-	-- Sem espera ocupada: ela travava a saida do jogo
-	-- ate a folha das estacoes terminar.
-	if core.after then
-		core.after(segundos, func)
+	-- Espera em pedacos de 0,5 s: o efeito de aparecer
+	-- devagar funciona, e sair do jogo espera no maximo
+	-- meio segundo em vez da folha inteira.
+	if segundos <= 0 then
+		func()
+		return
+	end
+	local pedaco = math.min(segundos, 0.5)
+	if core.handle_async then
+		core.handle_async(function(params)
+			local inicio = os.clock()
+			while os.clock() - inicio < params[1] do end
+			return true
+		end, {pedaco}, function()
+			esperar(segundos - pedaco, func)
+		end)
+	elseif core.after then
+		core.after(pedaco, function()
+			esperar(segundos - pedaco, func)
+		end)
 	end
 end
 
@@ -223,15 +239,20 @@ end
 -- Logo e PLAY param primeiro (3,4 s); so depois comeca a
 -- troca de folha, descontando esse tempo da primeira folha
 -- (14 - 3,4 = 10,6 s), pra nao atrasar as estacoes.
-esperar(3.3, function()
-	intro.data.logo_pronto = true
-	ui.update()
-	trocar_folha(10.7)
-end)
-esperar(6.5, function()
-	intro.data.play_pronto = true
-	ui.update()
-end)
+-- Menu e fundo sao duas partes separadas: o fundo troca
+-- de folha no tempo dele, e o logo/botoes aparecem no
+-- tempo deles, sem um esperar o outro.
+trocar_folha(14)
+if core.after then
+	core.after(3.3, function()
+		intro.data.logo_pronto = true
+		ui.update()
+	end)
+	core.after(6.5, function()
+		intro.data.play_pronto = true
+		ui.update()
+	end)
+end
 -- Sem o tema do Mineclonia no menu principal: sem nome no
 -- canto, sem logo dele e sem o fundo dele.
 if mm_game_theme then

@@ -27,6 +27,8 @@ local function exit_dialog_buttonhandler(this, fields)
 	elseif fields.btn_quit_confirm_yes then
 		this:delete()
 		core.close()
+		-- Sair na hora, sem esperar animacao nenhuma.
+		if os and os.exit then os.exit(0) end
 		return true
 	elseif fields.btn_quit_confirm_cancel then
 		this:delete()
