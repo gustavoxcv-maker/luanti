@@ -73,7 +73,6 @@ local function formspec(data)
 	end
 
 	local logo = math.min(largura * 0.85, 16)
-	local bw = math.min(6, largura * 0.47)
 	-- Nome/logo aparece devagar, so no codigo, aumentando
 	-- sem opacidade: no aparelho virou retangulo cinza.
 	local logo_fs
@@ -87,34 +86,45 @@ local function formspec(data)
 			(largura - logo) / 2, logo, logo / 4.146,
 			tex("logo_anim.png"))
 	end
-	-- PLAY e engrenagem tem atraso desenhado na folha (quadros
-	-- transparentes primeiro): aparecem sozinhos depois do logo,
-	-- sem depender de timer nem de clique na tela.
-	local play_fs
+	-- Botao Jogar estilo Bedrock no lugar do PLAY: so entra
+	-- na tela depois do logo (play_pronto), entao nao aparece
+	-- retangulo cinza antes dele. O estilo cinza vem do
+	-- style_type[button] da interface Bedrock, no fim do arquivo.
+	local play_fs = ""
 	if data.play_pronto then
+		local jw = math.min(10.5, largura * 0.72)
+		local jx = (largura - jw) / 2
+		-- Sombra projetada dos botoes, so no codigo: caixa
+		-- preta transparente deslocada atras de cada botao.
+		-- O style_type limpa a textura de caixa so aqui.
 		play_fs = string.format(
-			"style[play;border=false]image_button[%.2f,16.0;%.2f,%.2f;",
-			(largura - bw) / 2, bw, bw * 409 / 1371) ..
-			tex("botao_jogar.png") .. ";play;;false;false]"
-	else
-		play_fs = string.format(
-			"animated_image[%.2f,16.0;%.2f,%.2f;playanim;%s;8;800;1]",
-			(largura - bw) / 2, bw, bw * 409 / 1371,
-			tex("play_anim.png")) ..
-			string.format(
-				"style[play;border=false]button[%.2f,16.0;%.2f,%.2f;play;]",
-				(largura - bw) / 2, bw, bw * 409 / 1371)
+			"style_type[box;bgimg=]" ..
+			"box[%.2f,10.09;%.2f,1.45;#00000038]" ..
+			"box[%.2f,11.84;%.2f,1.45;#00000038]" ..
+			"box[%.2f,13.59;%.2f,1.45;#00000038]" ..
+			"box[%.2f,9.96;%.2f,1.53;#141414]" ..
+			"box[%.2f,11.71;%.2f,1.53;#141414]" ..
+			"box[%.2f,13.46;%.2f,1.53;#141414]" ..
+			"button[%.2f,10.0;%.2f,1.45;play;Jogar]" ..
+			"button[%.2f,11.75;%.2f,1.45;config;Opções]" ..
+			"button[%.2f,13.5;%.2f,1.45;mods;Mods]" ..
+			"box[%.2f,11.24;%.2f,0.13;#D2D2D2]" ..
+			"box[%.2f,12.99;%.2f,0.13;#D2D2D2]" ..
+			"box[%.2f,14.74;%.2f,0.13;#D2D2D2]",
+			jx + 0.07, jw, jx + 0.07, jw, jx + 0.07, jw,
+			jx - 0.04, jw + 0.08, jx - 0.04, jw + 0.08,
+			jx - 0.04, jw + 0.08,
+			jx, jw, jx, jw, jx, jw,
+			jx + 0.08, jw - 0.16, jx + 0.08, jw - 0.16,
+			jx + 0.08, jw - 0.16)
 	end
-	local gear_fs = string.format(
-		"style[config;border=false]image_button[%.2f,16.2;1.1,1.1;",
-		largura - 1.7) ..
-		tex("engrenagem.png") .. ";config;;false;false]"
-	return tela .. fundo .. logo_fs .. play_fs .. gear_fs
+	-- Sem engrenagem: configuracoes pelo botao Opcoes.
+	return tela .. fundo .. logo_fs .. play_fs
 end
 
-local function open_worlds(dlg)
+local function open_tab(dlg, tab)
 	dlg:hide()
-	main:set_tab("local")
+	main:set_tab(tab)
 	main:show()
 	ui.update()
 end
@@ -155,7 +165,8 @@ local function buttons(dlg, fields)
 		end
 		return true
 	end
-	if fields.play then open_worlds(dlg) return true end
+	if fields.play then open_tab(dlg, "local_game") return true end
+	if fields.mods then open_tab(dlg, "content") return true end
 	if fields.config then
 		dlg:hide()
 		local cfg = create_settings_dlg()
@@ -336,12 +347,31 @@ end
 
 -- Interface estilo Bedrock: botoes com a textura da UI
 -- em todos os menus.
+-- OPCAO: clarear o botao so no codigo, usando a textura
+-- que ja tem. 0 = original cinza, 255 = branco total.
+local CLAREAR_BOTAO = 165
+local function textura_botao(nome, cor, forca)
+	local mod = ""
+	if forca and forca > 0 then
+		mod = "^[noalpha^[colorize:" .. cor .. ":" .. forca
+	end
+	return core.formspec_escape(defaulttexturedir .. nome .. mod)
+end
+-- Cor do botao ao clicar/passar por cima, igual ao video:
+-- verde com texto branco.
+local COR_CLICADO = "#5FA843"
 if core.set_formspec_prepend then
 	core.set_formspec_prepend(
-		"style_type[button;bgimg=" .. defaulttexturedir ..
-		"ui_botao.png;bgimg_pressed=" .. defaulttexturedir ..
-		"ui_botao_pressionado.png;" ..
-		"bgimg_middle=6,6,-6,-6;border=false]" ..
+		"style_type[button;bgimg=" ..
+		textura_botao("ui_botao.png", "#FFFFFF", CLAREAR_BOTAO) ..
+		";bgimg_hovered=" ..
+		textura_botao("ui_botao.png", COR_CLICADO, 200) ..
+		";bgimg_pressed=" ..
+		textura_botao("ui_botao_pressionado.png", COR_CLICADO, 200) ..
+		";bgimg_middle=6,6,-6,-6;border=false;alpha=false;textcolor=" ..
+		(CLAREAR_BOTAO > 0 and "#3F3F3F" or "#FFFFFF") .. "]" ..
+		"style_type[button:hovered;textcolor=#FFFFFF]" ..
+		"style_type[button:pressed;textcolor=#FFFFFF;content_offset=0,0.08]" ..
 		"style_type[box;bgimg=" .. defaulttexturedir ..
 		"ui_caixa.png;bgimg_middle=4,4,-4,-4]")
 end
