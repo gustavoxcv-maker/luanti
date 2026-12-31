@@ -31,6 +31,7 @@ local function add_tab(self,tab)
 		tabsize = tab.tabsize,
 		formspec_version = tab.formspec_version or 6,
 		on_change = tab.on_change,
+		hidden = tab.hidden,
 		tabdata = {},
 	}
 
@@ -158,7 +159,7 @@ local function handle_events(self,event)
 	-- pra tela de inicio, de qualquer aba.
 	if event == "MenuQuit" then
 		local intro = ui.find_by_name("intro")
-		if intro and intro.hidden then
+		if intro then
 			self:hide()
 			intro.data.stage = 2
 			intro.data.fechado = false
