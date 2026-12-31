@@ -83,7 +83,7 @@ local function formspec(data)
 			tex("menu_header.png") .. "]"
 	else
 		logo_fs = string.format(
-			"animated_image[%.2f,1;%.2f,%.2f;logo;%s;8;200;1]",
+			"animated_image[%.2f,1;%.2f,%.2f;logo;%s;8;400;1]",
 			(largura - logo) / 2, logo, logo / 4.146,
 			tex("logo_anim.png"))
 	end
@@ -98,7 +98,7 @@ local function formspec(data)
 			tex("botao_jogar.png") .. ";play;;false;false]"
 	else
 		play_fs = string.format(
-			"animated_image[%.2f,16.0;%.2f,%.2f;playanim;%s;8;400;1]",
+			"animated_image[%.2f,16.0;%.2f,%.2f;playanim;%s;8;800;1]",
 			(largura - bw) / 2, bw, bw * 409 / 1371,
 			tex("play_anim.png")) ..
 			string.format(
@@ -206,19 +206,26 @@ end
 -- Logo e PLAY param primeiro (3,4 s); so depois comeca a
 -- troca de folha, descontando esse tempo da primeira folha
 -- (14 - 3,4 = 10,6 s), pra nao atrasar as estacoes.
-esperar(3.4, function()
+esperar(3.3, function()
 	intro.data.logo_pronto = true
+	ui.update()
+	trocar_folha(10.7)
+end)
+esperar(6.5, function()
 	intro.data.play_pronto = true
 	ui.update()
-	trocar_folha(10.6)
 end)
 -- Sem o tema do Mineclonia no menu principal: sem nome no
 -- canto, sem logo dele e sem o fundo dele.
 if mm_game_theme then
-	mm_game_theme.set_game = function()
-		mm_game_theme.set_engine(true)
+	local set_engine_original = mm_game_theme.set_engine
+	mm_game_theme.set_engine = function()
+		set_engine_original(true)
 	end
-	mm_game_theme.set_engine(true)
+	mm_game_theme.set_game = function()
+		mm_game_theme.set_engine()
+	end
+	mm_game_theme.set_engine()
 end
 -- Configuracao so no inicio, pela engrenagem: tira o botao
 -- Settings do menu principal.
@@ -278,7 +285,7 @@ if criar_config then
 			local folha = intro.data.folha or 1
 			local fundo_cfg = string.format(
 				"style[fundo_cfg;noclip=true]" ..
-				"animated_image[-2.25,-1;20,11.25;fundo_cfg;%s;%d;2000;1]",
+				"animated_image[-2.75,0;21,9.4;fundo_cfg;%s;%d;2000;1]",
 				tex("climas_anim_" .. folhas[folha] .. ".jpg"),
 				quadros[folha])
 			fs = fs:gsub("(size%[[^%]]*%])",
