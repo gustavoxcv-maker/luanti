@@ -354,7 +354,6 @@ end
 -- em todos os menus.
 -- OPCAO: clarear o botao so no codigo, usando a textura
 -- que ja tem. 0 = original cinza, 255 = branco total.
-local CLAREAR_BOTAO = 165
 local function textura_botao(nome, cor, forca)
 	local mod = ""
 	if forca and forca > 0 then
@@ -364,17 +363,13 @@ local function textura_botao(nome, cor, forca)
 end
 -- Cor do botao ao clicar/passar por cima, igual ao video:
 -- verde com texto branco.
-local COR_CLICADO = "#5FA843"
 if core.set_formspec_prepend then
 	core.set_formspec_prepend(
 		"style_type[button;bgimg=" ..
 		textura_botao("ui_botao.png") ..
 		";bgimg_pressed=" ..
 		textura_botao("ui_botao_pressionado.png") ..
-		";bgimg_middle=6,6,-6,-6;border=false;alpha=false;textcolor=" ..
-		"#FFFFFF" .. "]" ..
-		"style_type[button:hovered;textcolor=#FFFFFF]" ..
-		"style_type[button:pressed;textcolor=#FFFFFF;content_offset=0,0.08]" ..
+		";bgimg_middle=6,6,-6,-6;border=false;textcolor=#FFFFFF]" ..
 		"style_type[box;bgimg=" .. defaulttexturedir ..
 		"ui_caixa.png;bgimg_middle=4,4,-4,-4]")
 end
