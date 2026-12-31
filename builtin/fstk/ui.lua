@@ -225,10 +225,11 @@ core.event_handler = function(event)
 				intro.data.play_pronto = true
 				intro:show()
 			elseif not intro.hidden then
-				if intro.data.stage == 3 then
-					intro.data.stage = 2
-				else
-					intro.data.stage = 3
+				if create_exit_dialog and
+						not ui.find_by_name("dlg_exit") then
+					local dlg = create_exit_dialog()
+					dlg:set_parent(intro)
+					dlg:show()
 				end
 			end
 			ui.update()
