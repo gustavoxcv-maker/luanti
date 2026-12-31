@@ -105,9 +105,14 @@ local function formspec(data)
 			"box[%.2f,9.96;%.2f,1.53;#141414]" ..
 			"box[%.2f,11.71;%.2f,1.53;#141414]" ..
 			"box[%.2f,13.46;%.2f,1.53;#141414]" ..
-			"button[%.2f,10.0;%.2f,1.45;play;Jogar]" ..
-			"button[%.2f,11.75;%.2f,1.45;config;Opções]" ..
-			"button[%.2f,13.5;%.2f,1.45;mods;Mods]" ..
+			"style[play;bgimg=" .. core.formspec_escape(
+				defaulttexturedir .. "ui_botao.png^[brighten") .. "]" ..
+			"style[config;bgimg=" .. core.formspec_escape(
+				defaulttexturedir ..
+				"ui_botao.png^[colorize:#FFFFFF:165") .. "]" ..
+			"button[%.2f,10.0;%.2f,1.45;play;Jogar (brighten)]" ..
+			"button[%.2f,11.75;%.2f,1.45;config;Opções (colorize)]" ..
+			"button[%.2f,13.5;%.2f,1.45;mods;Mods (sem comando)]" ..
 			"box[%.2f,11.24;%.2f,0.13;#D2D2D2]" ..
 			"box[%.2f,12.99;%.2f,0.13;#D2D2D2]" ..
 			"box[%.2f,14.74;%.2f,0.13;#D2D2D2]",
@@ -363,13 +368,11 @@ local COR_CLICADO = "#5FA843"
 if core.set_formspec_prepend then
 	core.set_formspec_prepend(
 		"style_type[button;bgimg=" ..
-		textura_botao("ui_botao.png", "#FFFFFF", CLAREAR_BOTAO) ..
-		";bgimg_hovered=" ..
-		textura_botao("ui_botao.png", COR_CLICADO, 200) ..
+		textura_botao("ui_botao.png") ..
 		";bgimg_pressed=" ..
-		textura_botao("ui_botao_pressionado.png", COR_CLICADO, 200) ..
+		textura_botao("ui_botao_pressionado.png") ..
 		";bgimg_middle=6,6,-6,-6;border=false;alpha=false;textcolor=" ..
-		(CLAREAR_BOTAO > 0 and "#3F3F3F" or "#FFFFFF") .. "]" ..
+		"#FFFFFF" .. "]" ..
 		"style_type[button:hovered;textcolor=#FFFFFF]" ..
 		"style_type[button:pressed;textcolor=#FFFFFF;content_offset=0,0.08]" ..
 		"style_type[box;bgimg=" .. defaulttexturedir ..
