@@ -31,7 +31,7 @@ local dialog_metatable = {
 						intro_dlg.data.folha) or 1
 					local fundo = string.format(
 						"style[fundo_dlg;noclip=true]" ..
-						"animated_image[-2.25,-1;20,11.25;" ..
+						"animated_image[-2.75,0;21,9.4;" ..
 						"fundo_dlg;%s;%d;2000;1]",
 						core.formspec_escape(defaulttexturedir ..
 							"climas_anim_" .. folhas[folha] ..
