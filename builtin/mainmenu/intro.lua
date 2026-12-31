@@ -185,6 +185,7 @@ local function events(dlg, event)
 	return false
 end
 
+
 local intro = dialog_create("intro", formspec, buttons, events)
 intro.data.stage = 2
 intro.data.offset = 0
@@ -199,7 +200,7 @@ local function trocar_folha(espera_inicial)
 	local atual = intro.data.folha or 1
 	esperar(espera_inicial or quadros[atual] * 2, function()
 		intro.data.folha = atual % 8 + 1
-		ui.update()
+				ui.update()
 		trocar_folha()
 	end)
 end
@@ -285,7 +286,7 @@ if criar_config then
 			local folha = intro.data.folha or 1
 			local fundo_cfg = string.format(
 				"style[fundo_cfg;noclip=true]" ..
-				"animated_image[-2.75,0;21,9.4;fundo_cfg;%s;%d;2000;1]",
+				"animated_image[-6.25,-1.6;28,12.6;fundo_cfg;%s;%d;2000;1]",
 				tex("climas_anim_" .. folhas[folha] .. ".jpg"),
 				quadros[folha])
 			fs = fs:gsub("(size%[[^%]]*%])",
@@ -331,4 +332,14 @@ if criar_config then
 		end
 		return dlg
 	end
+end
+
+-- Interface estilo Bedrock: botoes com a textura da UI
+-- em todos os menus.
+if core.set_formspec_prepend then
+	core.set_formspec_prepend(
+		"style_type[button;bgimg=" .. defaulttexturedir ..
+		"ui_botao.png;bgimg_pressed=" .. defaulttexturedir ..
+		"ui_botao_pressionado.png;" ..
+		"bgimg_middle=6,6,-6,-6;border=false]")
 end
