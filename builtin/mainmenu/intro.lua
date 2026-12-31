@@ -18,18 +18,9 @@ end
 -- Espera no menu principal: core.after nao roda aqui, entao
 -- usa um trabalho async que espera e chama de volta.
 local function esperar(segundos, func)
-	if core.handle_async then
-		-- A documentacao do menu pede os parametros numa
-		-- tabela: async_job recebe essa tabela.
-		core.handle_async(function(params)
-			local tempo = params[1]
-			local inicio = os.clock()
-			while os.clock() - inicio < tempo do end
-			return true
-		end, {segundos}, function()
-			func()
-		end)
-	elseif core.after then
+	-- Sem espera ocupada: ela travava a saida do jogo
+	-- ate a folha das estacoes terminar.
+	if core.after then
 		core.after(segundos, func)
 	end
 end
@@ -61,15 +52,6 @@ local function formspec(data)
 	if data.stage == 1 then
 		return tela .. fundo ..
 			"style[skip;border=false]button[0,0;" .. dim .. ";skip;]"
-	end
-	if data.stage == 3 then
-		return tela .. fundo ..
-			"box[" .. (largura/2-6) .. ",6;12,5;" .. opacidade("#121212", 0.9) .. "]" ..
-			"label[" .. (largura/2-2.2) .. ",7.5;Quer sair do jogo?]" ..
-			"style[sim;border=false;bgcolor=#3CA52A]button[" ..
-			(largura/2-5) .. ",9.5;4.5,1.2;sim;SIM]" ..
-			"style[nao;border=false;bgcolor=#777777]button[" ..
-			(largura/2+0.5) .. ",9.5;4.5,1.2;nao;NÃO]"
 	end
 
 	local logo = math.min(largura * 0.85, 16)
@@ -105,7 +87,7 @@ local function formspec(data)
 				jx, ys[data.verde] or 10.0, jw,
 				tex("ui_botao_verde2.png"))
 		end
-		play_fs = verde_fs .. string.format(
+		play_fs = string.format(
 			"style_type[box;bgimg=]" ..
 			"box[%.2f,10.09;%.2f,1.45;#00000055]" ..
 			"box[%.2f,11.84;%.2f,1.45;#00000055]" ..
@@ -127,7 +109,7 @@ local function formspec(data)
 			jx - 0.04, jw + 0.08,
 			jx, jw, jx, jw, jx, jw,
 			jx + 0.08, jw - 0.16, jx + 0.08, jw - 0.16,
-			jx + 0.08, jw - 0.16)
+			jx + 0.08, jw - 0.16) .. verde_fs
 	end
 	-- Sem engrenagem: configuracoes pelo botao Opcoes.
 	return tela .. fundo .. logo_fs .. play_fs
@@ -169,18 +151,6 @@ local function buttons(dlg, fields)
 		end
 		return true
 	end
-	if dlg.data.stage == 3 then
-		if fields.sim then
-			dlg.data.fechado = true
-			dlg:hide()
-			ui.update()
-			if core.close then core.close() end
-		elseif fields.nao then
-			dlg.data.stage = 2
-			ui.update()
-		end
-		return true
-	end
 	local clicado = ""
 	for nome in pairs(fields) do clicado = clicado .. nome .. " " end
 	local function clicar(nome, acao)
@@ -200,7 +170,7 @@ local function buttons(dlg, fields)
 	end
 	if clicado:find("play") then
 		return clicar("play", function()
-			open_tab(dlg, "local_game") end)
+			open_tab(dlg, "local") end)
 	end
 	if clicado:find("mods") then
 		return clicar("mods", function()
@@ -225,11 +195,6 @@ end
 local function events(dlg, event)
 	if event == "MenuQuit" then
 		if main then main:hide() end
-		if dlg.data.stage == 3 then
-			dlg.data.stage = 2
-		else
-			dlg.data.stage = 3
-		end
 		ui.update()
 		return true
 	end
