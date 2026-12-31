@@ -216,9 +216,9 @@ end)
 -- canto, sem logo dele e sem o fundo dele.
 if mm_game_theme then
 	mm_game_theme.set_game = function()
-		mm_game_theme.set_engine()
+		mm_game_theme.set_engine(true)
 	end
-	mm_game_theme.set_engine()
+	mm_game_theme.set_engine(true)
 end
 -- Configuracao so no inicio, pela engrenagem: tira o botao
 -- Settings do menu principal.
@@ -239,7 +239,8 @@ if main.set_global_event_handler then
 		return true
 	end)
 end
-intro:set_parent(main)
+-- Sem pai: com pai, o voltar da abertura caia no menu
+-- principal em vez de perguntar se quer sair.
 main:hide()
 intro:show()
 ui.update()
@@ -277,7 +278,7 @@ if criar_config then
 			local folha = intro.data.folha or 1
 			local fundo_cfg = string.format(
 				"style[fundo_cfg;noclip=true]" ..
-				"animated_image[-5,-3;26,14.6;fundo_cfg;%s;%d;2000;1]",
+				"animated_image[-2.25,-1;20,11.25;fundo_cfg;%s;%d;2000;1]",
 				tex("climas_anim_" .. folhas[folha] .. ".jpg"),
 				quadros[folha])
 			fs = fs:gsub("(size%[[^%]]*%])",
