@@ -97,7 +97,15 @@ local function formspec(data)
 		-- Sombra projetada dos botoes, so no codigo: caixa
 		-- preta transparente deslocada atras de cada botao.
 		-- O style_type limpa a textura de caixa so aqui.
-		play_fs = string.format(
+		local verde_fs = ""
+		if data.verde then
+			local ys = {play = 10.0, config = 11.75, mods = 13.5}
+			verde_fs = string.format(
+				"image[%.2f,%.2f;%.2f,1.45;%s]",
+				jx, ys[data.verde] or 10.0, jw,
+				tex("ui_botao_verde2.png"))
+		end
+		play_fs = verde_fs .. string.format(
 			"style_type[box;bgimg=]" ..
 			"box[%.2f,10.09;%.2f,1.45;#00000055]" ..
 			"box[%.2f,11.84;%.2f,1.45;#00000055]" ..
@@ -127,6 +135,8 @@ end
 
 local function open_tab(dlg, tab)
 	dlg:hide()
+	dlg.hidden = true
+	main.hidden = false
 	main:set_tab(tab)
 	main:show()
 	ui.update()
@@ -161,6 +171,9 @@ local function buttons(dlg, fields)
 	end
 	if dlg.data.stage == 3 then
 		if fields.sim then
+			dlg.data.fechado = true
+			dlg:hide()
+			ui.update()
 			if core.close then core.close() end
 		elseif fields.nao then
 			dlg.data.stage = 2
@@ -170,22 +183,37 @@ local function buttons(dlg, fields)
 	end
 	local clicado = ""
 	for nome in pairs(fields) do clicado = clicado .. nome .. " " end
-	if clicado:find("play") then
+	local function clicar(nome, acao)
 		dlg.data.vez = (dlg.data.vez or 0) + 1
-		open_tab(dlg, "local_game") return true
+		dlg.data.verde = nome
+		ui.update()
+		if core.after then
+			core.after(0.35, function()
+				dlg.data.verde = nil
+				acao()
+			end)
+		else
+			dlg.data.verde = nil
+			acao()
+		end
+		return true
+	end
+	if clicado:find("play") then
+		return clicar("play", function()
+			open_tab(dlg, "local_game") end)
 	end
 	if clicado:find("mods") then
-		dlg.data.vez = (dlg.data.vez or 0) + 1
-		open_tab(dlg, "content") return true
+		return clicar("mods", function()
+			open_tab(dlg, "content") end)
 	end
 	if clicado:find("config") then
-		dlg.data.vez = (dlg.data.vez or 0) + 1
-		dlg:hide()
-		local cfg = create_settings_dlg()
-		cfg:set_parent(dlg)
-		cfg:show()
-		ui.update()
-		return true
+		return clicar("config", function()
+			dlg:hide()
+			local cfg = create_settings_dlg()
+			cfg:set_parent(dlg)
+			cfg:show()
+			ui.update()
+		end)
 	end
 	if fields.quit then
 		dlg.data.stage = 3 ui.update()
@@ -377,7 +405,7 @@ if core.set_formspec_prepend then
 		";bgimg_hovered=" ..
 		textura_botao("ui_botao_hover.png") ..
 		";bgimg_pressed=" ..
-		textura_botao("ui_botao_verde2.png") ..
+		textura_botao("ui_botao_hover.png") ..
 		";bgimg_middle=12,12,-12,-12;border=false;textcolor=#3F3F3F;bgcolor=#FFFFFF;bgcolor_hovered=#FFFFFF;bgcolor_pressed=#FFFFFF]" ..
 		"style_type[box;bgimg=" .. defaulttexturedir ..
 		"ui_caixa.png;bgimg_middle=4,4,-4,-4]")
