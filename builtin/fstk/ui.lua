@@ -204,6 +204,38 @@ core.event_handler = function(event)
 		return
 	end
 
+	-- Voltar do celular: menu principal volta pro inicio;
+	-- no inicio, pergunta se quer sair. Dialogo aberto
+	-- (configuracoes etc.) fecha primeiro, no fluxo normal.
+	if event == "MenuQuit" then
+		local intro = ui.find_by_name("intro")
+		local main = ui.find_by_name("maintab")
+		local dialogo = false
+		for _, value in pairs(ui.childlist) do
+			if not value.hidden and value.name ~= "intro"
+					and value.name ~= "maintab" then
+				dialogo = true
+			end
+		end
+		if intro and not dialogo then
+			if main and not main.hidden then
+				main:hide()
+				intro.data.stage = 2
+				intro.data.fechado = false
+				intro.data.play_pronto = true
+				intro:show()
+			elseif not intro.hidden then
+				if intro.data.stage == 3 then
+					intro.data.stage = 2
+				else
+					intro.data.stage = 3
+				end
+			end
+			ui.update()
+			return
+		end
+	end
+
 	if ui.handle_events(event) then
 		ui.update()
 		return

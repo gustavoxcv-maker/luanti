@@ -186,6 +186,11 @@ end
 
 --------------------------------------------------------------------------------
 local function tab_header(self, size)
+	-- Na aba Conteudo (Mods), nenhuma aba aparece.
+	if self.tablist[self.last_tab_index].hidden then
+		self.header_map = {}
+		return ""
+	end
 	local toadd = ""
 	self.header_map = {}
 	local selected = 1
@@ -193,7 +198,7 @@ local function tab_header(self, size)
 	for i = 1, #self.tablist do
 		-- Aba escondida (Mods): so aparece no cabecalho
 		-- quando ela mesma esta aberta pelo inicio.
-		if not self.tablist[i].hidden or i == self.last_tab_index then
+		if not self.tablist[i].hidden then
 			if toadd ~= "" then
 				toadd = toadd .. ","
 			end
