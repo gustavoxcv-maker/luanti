@@ -89,7 +89,7 @@ local function get_formspec(self)
 	local folha = (intro_dlg and intro_dlg.data.folha) or 1
 	formspec = formspec .. string.format(
 		"style[fundo_loop;noclip=true]" ..
-		"animated_image[-5,-3;26,14.6;fundo_loop;%s;%d;2000;1]",
+		"animated_image[-2.25,-1;20,11.25;fundo_loop;%s;%d;2000;1]",
 		core.formspec_escape(defaulttexturedir ..
 			"climas_anim_" .. folhas[folha] .. ".jpg"),
 		quadros[folha])
