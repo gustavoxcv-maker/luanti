@@ -89,7 +89,7 @@ local function get_formspec(self)
 	local folha = (intro_dlg and intro_dlg.data.folha) or 1
 	formspec = formspec .. string.format(
 		"style[fundo_loop;noclip=true]" ..
-		"animated_image[-2.75,0;21,9.4;fundo_loop;%s;%d;2000;1]",
+		"animated_image[-6.25,-1.6;28,12.6;fundo_loop;%s;%d;2000;1]",
 		core.formspec_escape(defaulttexturedir ..
 			"climas_anim_" .. folhas[folha] .. ".jpg"),
 		quadros[folha])
@@ -154,6 +154,21 @@ local function handle_events(self,event)
 		return false
 	end
 
+	-- Voltar do celular no menu principal: sempre volta
+	-- pra tela de inicio, de qualquer aba.
+	if event == "MenuQuit" then
+		local intro = ui.find_by_name("intro")
+		if intro and intro.hidden then
+			self:hide()
+			intro.data.stage = 2
+			intro.data.fechado = false
+			intro.data.play_pronto = true
+			intro:show()
+			ui.update()
+			return true
+		end
+	end
+
 	if self.glb_evt_handler ~= nil and
 		self.glb_evt_handler(self,event) then
 		return true
@@ -171,21 +186,31 @@ end
 --------------------------------------------------------------------------------
 local function tab_header(self, size)
 	local toadd = ""
+	self.header_map = {}
+	local selected = 1
 
 	for i = 1, #self.tablist do
-		if toadd ~= "" then
-			toadd = toadd .. ","
-		end
+		-- Aba escondida (Mods): so aparece no cabecalho
+		-- quando ela mesma esta aberta pelo inicio.
+		if not self.tablist[i].hidden or i == self.last_tab_index then
+			if toadd ~= "" then
+				toadd = toadd .. ","
+			end
 
-		local caption = self.tablist[i].caption
-		if type(caption) == "function" then
-			caption = caption(self)
-		end
+			local caption = self.tablist[i].caption
+			if type(caption) == "function" then
+				caption = caption(self)
+			end
 
-		toadd = toadd .. caption
+			toadd = toadd .. caption
+			table.insert(self.header_map, i)
+			if i == self.last_tab_index then
+				selected = #self.header_map
+			end
+		end
 	end
 	return string.format("tabheader[%f,%f;%f,%f;%s;%s;%i;true;false]",
-			self.header_x, self.header_y, size.width, size.height, self.name, toadd, self.last_tab_index)
+			self.header_x, self.header_y, size.width, size.height, self.name, toadd, selected)
 end
 
 --------------------------------------------------------------------------------
@@ -217,6 +242,9 @@ local function handle_tab_buttons(self,fields)
 	--save tab selection to config file
 	if fields[self.name] then
 		local index = tonumber(fields[self.name])
+		if self.header_map and self.header_map[index] then
+			index = self.header_map[index]
+		end
 		switch_to_tab(self, index)
 		return true
 	end
