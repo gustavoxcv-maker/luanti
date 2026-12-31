@@ -17,7 +17,29 @@ end
 local dialog_metatable = {
 	eventhandler = dialog_event_handler,
 	get_formspec = function(self)
-				if not self.hidden then return self.formspec(self.data) end
+				if self.hidden then return end
+				local fs = self.formspec(self.data)
+				-- Fundo em loop das estacoes atras de todos
+				-- os menus, menos abertura e configuracoes
+				-- que ja tem o deles.
+				if self.name ~= "intro" and
+						not fs:find("fundo_", 1, true) then
+					local folhas = {"a","b","c","d","e","f","g","h"}
+					local quadros = {7,7,7,7,7,7,7,5}
+					local intro_dlg = ui.find_by_name("intro")
+					local folha = (intro_dlg and
+						intro_dlg.data.folha) or 1
+					local fundo = string.format(
+						"style[fundo_dlg;noclip=true]" ..
+						"animated_image[-2.25,-1;20,11.25;" ..
+						"fundo_dlg;%s;%d;2000;1]",
+						core.formspec_escape(defaulttexturedir ..
+							"climas_anim_" .. folhas[folha] ..
+							".jpg"), quadros[folha])
+					fs = fs:gsub("(size%[[^%]]*%])",
+						"%1" .. fundo:gsub("%%", "%%%%"), 1)
+				end
+				return fs
 			end,
 	handle_buttons = function(self,fields)
 				if not self.hidden then return self.buttonhandler(self,fields) end
