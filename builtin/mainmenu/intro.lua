@@ -99,15 +99,18 @@ local function formspec(data)
 		-- O style_type limpa a textura de caixa so aqui.
 		play_fs = string.format(
 			"style_type[box;bgimg=]" ..
-			"box[%.2f,10.09;%.2f,1.45;#00000038]" ..
-			"box[%.2f,11.84;%.2f,1.45;#00000038]" ..
-			"box[%.2f,13.59;%.2f,1.45;#00000038]" ..
+			"box[%.2f,10.09;%.2f,1.45;#00000055]" ..
+			"box[%.2f,11.84;%.2f,1.45;#00000055]" ..
+			"box[%.2f,13.59;%.2f,1.45;#00000055]" ..
 			"box[%.2f,9.96;%.2f,1.53;#141414]" ..
 			"box[%.2f,11.71;%.2f,1.53;#141414]" ..
 			"box[%.2f,13.46;%.2f,1.53;#141414]" ..
-			"button[%.2f,10.0;%.2f,1.45;play;Jogar]" ..
-			"button[%.2f,11.75;%.2f,1.45;config;Opções]" ..
-			"button[%.2f,13.5;%.2f,1.45;mods;Mods]" ..
+			"button[%.2f,10.0;%.2f,1.45;play" .. (data.vez or 0) ..
+			";Jogar]" ..
+			"button[%.2f,11.75;%.2f,1.45;config" .. (data.vez or 0) ..
+			";Opções]" ..
+			"button[%.2f,13.5;%.2f,1.45;mods" .. (data.vez or 0) ..
+			";Mods]" ..
 			"box[%.2f,11.24;%.2f,0.13;#D2D2D2]" ..
 			"box[%.2f,12.99;%.2f,0.13;#D2D2D2]" ..
 			"box[%.2f,14.74;%.2f,0.13;#D2D2D2]",
@@ -165,9 +168,18 @@ local function buttons(dlg, fields)
 		end
 		return true
 	end
-	if fields.play then open_tab(dlg, "local_game") return true end
-	if fields.mods then open_tab(dlg, "content") return true end
-	if fields.config then
+	local clicado = ""
+	for nome in pairs(fields) do clicado = clicado .. nome .. " " end
+	if clicado:find("play") then
+		dlg.data.vez = (dlg.data.vez or 0) + 1
+		open_tab(dlg, "local_game") return true
+	end
+	if clicado:find("mods") then
+		dlg.data.vez = (dlg.data.vez or 0) + 1
+		open_tab(dlg, "content") return true
+	end
+	if clicado:find("config") then
+		dlg.data.vez = (dlg.data.vez or 0) + 1
 		dlg:hide()
 		local cfg = create_settings_dlg()
 		cfg:set_parent(dlg)
@@ -184,13 +196,13 @@ end
 
 local function events(dlg, event)
 	if event == "MenuQuit" then
-		if dlg.data.stage == 1 then
-			dlg.data.stage = 2 ui.update()
-		elseif dlg.data.stage == 2 then
-			dlg.data.stage = 3 ui.update()
+		if main then main:hide() end
+		if dlg.data.stage == 3 then
+			dlg.data.stage = 2
 		else
-			dlg.data.stage = 2 ui.update()
+			dlg.data.stage = 3
 		end
+		ui.update()
 		return true
 	end
 	return false
@@ -363,10 +375,10 @@ if core.set_formspec_prepend then
 		"style_type[button;bgimg=" ..
 		textura_botao("ui_botao.png") ..
 		";bgimg_hovered=" ..
-		textura_botao("ui_botao_verde.png") ..
+		textura_botao("ui_botao_hover.png") ..
 		";bgimg_pressed=" ..
 		textura_botao("ui_botao_verde_pressionado.png") ..
-		";bgimg_middle=6,6,-6,-6;border=false;textcolor=#3F3F3F]" ..
+		";bgimg_middle=12,12,-12,-12;border=false;textcolor=#3F3F3F]" ..
 		"style_type[box;bgimg=" .. defaulttexturedir ..
 		"ui_caixa.png;bgimg_middle=4,4,-4,-4]")
 end
