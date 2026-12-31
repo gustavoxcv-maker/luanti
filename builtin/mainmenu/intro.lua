@@ -341,5 +341,7 @@ if core.set_formspec_prepend then
 		"style_type[button;bgimg=" .. defaulttexturedir ..
 		"ui_botao.png;bgimg_pressed=" .. defaulttexturedir ..
 		"ui_botao_pressionado.png;" ..
-		"bgimg_middle=6,6,-6,-6;border=false]")
+		"bgimg_middle=6,6,-6,-6;border=false]" ..
+		"style_type[box;bgimg=" .. defaulttexturedir ..
+		"ui_caixa.png;bgimg_middle=4,4,-4,-4]")
 end
