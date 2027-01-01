@@ -176,17 +176,7 @@ local function buttons(dlg, fields)
 	for nome in pairs(fields) do clicado = clicado .. nome .. " " end
 	local function clicar(nome, acao)
 		dlg.data.vez = (dlg.data.vez or 0) + 1
-		dlg.data.verde = nome
-		ui.update()
-		if core.after then
-			core.after(0.6, function()
-				dlg.data.verde = nil
-				acao()
-			end)
-		else
-			dlg.data.verde = nil
-			acao()
-		end
+		acao()
 		return true
 	end
 	if clicado:find("play") then
@@ -401,7 +391,7 @@ if core.set_formspec_prepend then
 		";bgimg_hovered=" ..
 		textura_botao("ui_botao_hover.png") ..
 		";bgimg_pressed=" ..
-		textura_botao("ui_botao_hover.png") ..
+		textura_botao("ui_botao_verde2.png") ..
 		";bgimg_middle=12,12,-12,-12;border=false;textcolor=#3F3F3F;bgcolor=#FFFFFF;bgcolor_hovered=#FFFFFF;bgcolor_pressed=#FFFFFF]" ..
 		"style_type[box;bgimg=" .. defaulttexturedir ..
 		"ui_caixa.png;bgimg_middle=4,4,-4,-4]")

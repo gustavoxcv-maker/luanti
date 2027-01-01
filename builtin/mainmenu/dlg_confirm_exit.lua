@@ -4,20 +4,28 @@
 
 
 local function exit_dialog_formspec()
-	local show_dialog = core.settings:get_bool("enable_esc_dialog", true)
+	-- Mesmo jeito da referencia: titulo em cima, pergunta
+	-- no meio, sair verde e continuar claro embaixo.
 	local formspec = {
 		"formspec_version[10]" ..
-		"size[12,4.4]" ..
-		"box[0,0;12,4.4;#121212E6]" ..
+		"size[13,6.2]" ..
 		"position[0.5,0.5]" ..
 		"anchor[0.5,0.5]" ..
+		"box[0,0;13,6.2;#3A3A3A]" ..
+		"box[0,0;13,1.3;#5A5A5A]" ..
+		"box[0,4.3;13,1.9;#4A4A4A]" ..
 		"style_type[label;font=bold]" ..
-		"style[btn_quit_confirm_yes;bgcolor=red]" ..
-		"label[0.7,0.7;" .. fgettext("Are you sure you want to quit?") .. "]" ..
-		"checkbox[0.7,1.8;cb_show_dialog;" .. fgettext("Always show this dialog.") .. ";" .. tostring(show_dialog) .. "]" ..
-		"button[0.7,3.1;4.5,1;btn_quit_confirm_cancel;" .. fgettext("Cancel") .. "]" ..
-		"button[6.8,3.1;4.5,1;btn_quit_confirm_yes;" .. fgettext("Quit") .. "]" ..
-		"set_focus[btn_quit_confirm_yes]"
+		"label[4.6,0.65;Sair do Minetest Beta]" ..
+		"label[3.4,2.6;Deseja mesmo sair do Minetest Beta?]" ..
+		"style[btn_quit_confirm_yes;bgcolor=#3C8527;" ..
+		"textcolor=#FFFFFF;border=false]" ..
+		"style[btn_quit_confirm_cancel;bgcolor=#D0D0D0;" ..
+		"textcolor=#1E1E1E;border=false]" ..
+		"button[0.5,4.75;5.9,1.1;btn_quit_confirm_yes;" ..
+		"Sair do Minetest Beta]" ..
+		"button[6.6,4.75;5.9,1.1;btn_quit_confirm_cancel;" ..
+		"Continuar jogando]" ..
+		"set_focus[btn_quit_confirm_cancel]"
 	}
 	return table.concat(formspec, "")
 end
