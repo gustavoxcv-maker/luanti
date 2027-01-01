@@ -656,11 +656,15 @@ void GUIButton::setFromState()
 {
 	StyleSpec::State state = StyleSpec::STATE_DEFAULT;
 
-	if (isPressed())
+	// Tres estados: dedo encostado = hovered (cinza),
+	// clique soltou = pressed (verde) durante o flash.
+	if (ClickFlash) {
 		state = static_cast<StyleSpec::State>(state | StyleSpec::STATE_PRESSED);
-
-	if (isHovered())
+	} else if (isHovered()) {
 		state = static_cast<StyleSpec::State>(state | StyleSpec::STATE_HOVERED);
+	} else if (isPressed()) {
+		state = static_cast<StyleSpec::State>(state | StyleSpec::STATE_PRESSED);
+	}
 
 	if (isFocused())
 		state = static_cast<StyleSpec::State>(state | StyleSpec::STATE_FOCUSED);

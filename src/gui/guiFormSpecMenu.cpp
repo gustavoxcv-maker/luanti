@@ -5374,11 +5374,13 @@ bool GUIFormSpecMenu::OnEvent(const SEvent& event)
 						m_pending_click_id == -1) {
 					m_pending_click_id = caller_id;
 					m_pending_click_time = porting::getTimeMs();
-					auto *btn = dynamic_cast<gui::IGUIButton *>(
+					auto *btn = dynamic_cast<GUIButton *>(
 						Environment->getRootGUIElement()->
 						getElementFromId(caller_id, true));
-					if (btn)
+					if (btn) {
 						btn->setPressed(true);
+						btn->setClickFlash(true);
+					}
 					return true;
 				}
 				if (s.ftype == f_Button || s.ftype == f_CheckBox) {

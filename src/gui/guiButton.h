@@ -116,6 +116,8 @@ public:
 
 	//! Returns if the button is currently pressed
 	virtual bool isPressed() const override;
+	// Flash verde do clique (tres estados)
+	void setClickFlash(bool flash) { ClickFlash = flash; }
 
 	// PATCH
 	//! Returns if this element (or one of its direct children) is hovered
@@ -256,6 +258,7 @@ private:
 
 	bool IsPushButton = false;
 	bool Pressed = false;
+	bool ClickFlash = false;
 	bool UseAlphaChannel = false;
 	bool DrawBorder = true;
 	bool ScaleImage = false;
