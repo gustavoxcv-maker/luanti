@@ -8,6 +8,8 @@ local function exit_dialog_formspec()
 	local formspec = {
 		"formspec_version[10]" ..
 		"size[10,3.6]" ..
+		"position[0.5,0.5]" ..
+		"anchor[0.5,0.5]" ..
 		"style_type[label;font=bold]" ..
 		"style[btn_quit_confirm_yes;bgcolor=red]" ..
 		"label[0.5,0.5;" .. fgettext("Are you sure you want to quit?") .. "]" ..

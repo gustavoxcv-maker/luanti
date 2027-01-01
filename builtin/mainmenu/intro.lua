@@ -223,36 +223,41 @@ intro.data.stage = 2
 intro.data.offset = 0
 intro.data.folha = 1
 
--- Troca a folha das estacoes no fim de cada uma (7 quadros x
--- 2 s = 14 s; a ultima, 5 quadros = 10 s) e volta pra
--- primeira: loop de 108 segundos, sem tempo extra.
-local function trocar_folha(espera_inicial)
-	if intro.data.fechado then return end
+-- Menu e fundo sao duas partes separadas, cada um no seu
+-- tempo: fundo troca de folha a cada 14 s (ultima 10 s),
+-- logo aparece em 3,3 s e botoes em 6,5 s. Uma fila so de
+-- tempos, pra um nao atrasar o outro.
+local function agendar()
 	local quadros = {7, 7, 7, 7, 7, 7, 7, 5}
-	local atual = intro.data.folha or 1
-	esperar(espera_inicial or quadros[atual] * 2, function()
-		intro.data.folha = atual % 8 + 1
-				ui.update()
-		trocar_folha()
-	end)
+	local eventos = {
+		{3.3, function() intro.data.logo_pronto = true end},
+		{6.5, function() intro.data.play_pronto = true end},
+	}
+	local t = 0
+	for i = 1, 8 do
+		t = t + quadros[i] * 2
+		local folha = i % 8 + 1
+		table.insert(eventos, {t, function()
+			intro.data.folha = folha
+		end})
+	end
+	table.sort(eventos, function(a, b) return a[1] < b[1] end)
+	local function proximo(i, anterior)
+		if intro.data.fechado then return end
+		if i > #eventos then
+			intro.data.folha = 1
+			agendar()
+			return
+		end
+		esperar(eventos[i][1] - anterior, function()
+			eventos[i][2]()
+			ui.update()
+			proximo(i + 1, eventos[i][1])
+		end)
+	end
+	proximo(1, 0)
 end
--- Logo e PLAY param primeiro (3,4 s); so depois comeca a
--- troca de folha, descontando esse tempo da primeira folha
--- (14 - 3,4 = 10,6 s), pra nao atrasar as estacoes.
--- Menu e fundo sao duas partes separadas: o fundo troca
--- de folha no tempo dele, e o logo/botoes aparecem no
--- tempo deles, sem um esperar o outro.
-trocar_folha(14)
-if core.after then
-	core.after(3.3, function()
-		intro.data.logo_pronto = true
-		ui.update()
-	end)
-	core.after(6.5, function()
-		intro.data.play_pronto = true
-		ui.update()
-	end)
-end
+agendar()
 -- Sem o tema do Mineclonia no menu principal: sem nome no
 -- canto, sem logo dele e sem o fundo dele.
 if mm_game_theme then
