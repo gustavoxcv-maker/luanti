@@ -3766,8 +3766,8 @@ void GUIFormSpecMenu::drawMenu()
 			video::SColor cor(alfa, 255, 255, 255);
 			video::SColor cores[4] = {cor, cor, cor, cor};
 			driver->draw2DImage(tex, allbg,
-				core::rect<s32>(0, 0, tex->getSize().X,
-					tex->getSize().Y),
+				core::rect<s32>(0, 0, (s32)tex->getSize().Width,
+					(s32)tex->getSize().Height),
 				&allbg, cores, true);
 		};
 		desenha(atual, 255);
