@@ -22,7 +22,7 @@ local dialog_metatable = {
 				-- Fundo em loop das estacoes atras de todos
 				-- os menus, menos abertura e configuracoes
 				-- que ja tem o deles.
-				if self.name ~= "intro" and
+				if self.name ~= "intro" and self.name ~= "dlg_exit" and
 						not fs:find("fundo_", 1, true) then
 					local folhas = {"a","b","c","d","e","f","g","h"}
 					local quadros = {7,7,7,7,7,7,7,5}
