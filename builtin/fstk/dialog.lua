@@ -22,23 +22,7 @@ local dialog_metatable = {
 				-- Fundo em loop das estacoes atras de todos
 				-- os menus, menos abertura e configuracoes
 				-- que ja tem o deles.
-				if self.name ~= "intro" and self.name ~= "dlg_exit" and
-						not fs:find("fundo_", 1, true) then
-					local folhas = {"a","b","c","d","e","f","g","h"}
-					local quadros = {7,7,7,7,7,7,7,5}
-					local intro_dlg = ui.find_by_name("intro")
-					local folha = (intro_dlg and
-						intro_dlg.data.folha) or 1
-					local fundo = string.format(
-						"style[fundo_dlg;noclip=true]" ..
-						"animated_image[-2.75,0;21,9.4;" ..
-						"fundo_dlg;%s;%d;2000;1]",
-						core.formspec_escape(defaulttexturedir ..
-							"climas_anim_" .. folhas[folha] ..
-							".jpg"), quadros[folha])
-					fs = fs:gsub("(size%[[^%]]*%])",
-						"%1" .. fundo:gsub("%%", "%%%%"), 1)
-				end
+				-- fundo renderizado pelo motor
 				return fs
 			end,
 	handle_buttons = function(self,fields)

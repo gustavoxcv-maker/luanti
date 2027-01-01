@@ -88,12 +88,7 @@ local function get_formspec(self)
 	local quadros = {7, 7, 7, 7, 7, 7, 7, 5}
 	local intro_dlg = ui.find_by_name("intro")
 	local folha = (intro_dlg and intro_dlg.data.folha) or 1
-	formspec = formspec .. string.format(
-		"style[fundo_loop;noclip=true]" ..
-		"animated_image[-6.25,-1.6;28,12.6;fundo_loop;%s;%d;2000;1]",
-		core.formspec_escape(defaulttexturedir ..
-			"climas_anim_" .. folhas[folha] .. ".jpg"),
-		quadros[folha])
+	-- fundo renderizado pelo motor
 	-- Opcao de opacidade da caixa do menu: 0 = transparente,
 	-- 1 = solida. Muda so esse numero.
 	local OPACIDADE_MENU = 0.55
