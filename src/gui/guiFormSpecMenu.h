@@ -398,6 +398,9 @@ protected:
 	u64 m_tooltip_show_delay;
 	bool m_tooltip_append_itemname;
 	u64 m_hovered_time = 0;
+	// Clique aguardando o flash verde do botao
+	s32 m_pending_click_id = -1;
+	u64 m_pending_click_time = 0;
 	s32 m_old_tooltip_id = -1;
 
 	bool m_default_allowclose = true;

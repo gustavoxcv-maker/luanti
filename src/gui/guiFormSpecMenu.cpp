@@ -3697,6 +3697,21 @@ void GUIFormSpecMenu::drawSelectedItem()
 
 void GUIFormSpecMenu::drawMenu()
 {
+	// Tres estados do botao: ao soltar o clique, o botao
+	// fica verde (pressionado) por 600 ms antes de enviar.
+	if (m_pending_click_id != -1 &&
+			porting::getTimeMs() - m_pending_click_time >= 600) {
+		s32 pending_id = m_pending_click_id;
+		m_pending_click_id = -1;
+		for (GUIFormSpecMenu::FieldSpec &s : m_fields) {
+			if (pending_id == s.fid && s.ftype == f_Button) {
+				s.send = true;
+				acceptInput(quit_mode_no);
+				s.send = false;
+				break;
+			}
+		}
+	}
 	if (m_form_src) {
 		const std::string &newform = m_form_src->getForm();
 		if (newform != m_formspec_string) {
@@ -5355,6 +5370,17 @@ bool GUIFormSpecMenu::OnEvent(const SEvent& event)
 				if (caller_id != s.fid)
 					continue;
 
+				if (s.ftype == f_Button && !s.is_exit &&
+						m_pending_click_id == -1) {
+					m_pending_click_id = caller_id;
+					m_pending_click_time = porting::getTimeMs();
+					auto *btn = dynamic_cast<gui::IGUIButton *>(
+						Environment->getRootGUIElement()->
+						getElementFromId(caller_id, true));
+					if (btn)
+						btn->setPressed(true);
+					return true;
+				}
 				if (s.ftype == f_Button || s.ftype == f_CheckBox) {
 					if (!s.sound.empty() && m_sound_manager)
 						m_sound_manager->playSound(0, SoundSpec(s.sound, 1.0f));
