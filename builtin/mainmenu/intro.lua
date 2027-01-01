@@ -53,7 +53,7 @@ local function formspec(data)
 	end
 	local dim = string.format("%.2f,18", largura)
 	local tela = "formspec_version[6]size[" .. dim ..
-		"]padding[0,0]bgcolor[#050712FF;both;#050712FF]"
+		"]padding[0,0]bgcolor[;neither]"
 
 	-- Fundo: 8 folhas de quadros das estacoes (a-g com 7 quadros,
 	-- h com 5 = 54 quadros). O motor anima cada folha; o codigo
@@ -61,10 +61,7 @@ local function formspec(data)
 	local folhas = {"a", "b", "c", "d", "e", "f", "g", "h"}
 	local quadros = {7, 7, 7, 7, 7, 7, 7, 5}
 	local folha = data.folha or 1
-	local fundo = string.format(
-		"animated_image[0,0;%.2f,18;estacoes;%s;%d;2000;1]",
-		largura, tex("climas_anim_" .. folhas[folha] .. ".jpg"),
-		quadros[folha])
+	local fundo = "" -- fundo agora e renderizado pelo motor
 	if data.stage == 1 then
 		return tela .. fundo ..
 			"style[skip;border=false]button[0,0;" .. dim .. ";skip;]"
@@ -321,11 +318,7 @@ if criar_config then
 			local folhas = {"a", "b", "c", "d", "e", "f", "g", "h"}
 			local quadros = {7, 7, 7, 7, 7, 7, 7, 5}
 			local folha = intro.data.folha or 1
-			local fundo_cfg = string.format(
-				"style[fundo_cfg;noclip=true]" ..
-				"animated_image[-6.25,-1.6;28,12.6;fundo_cfg;%s;%d;2000;1]",
-				tex("climas_anim_" .. folhas[folha] .. ".jpg"),
-				quadros[folha])
+			local fundo_cfg = ""
 			fs = fs:gsub("(size%[[^%]]*%])",
 				"%1padding[0.01,0.01]bgcolor[;neither]" ..
 				fundo_cfg:gsub("%%", "%%%%"), 1)
