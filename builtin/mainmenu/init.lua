@@ -117,6 +117,7 @@ local function init_globals()
 	tv_main:add(tabs.local_game)
 	tv_main:add(tabs.play_online)
 	tabs.content.hidden = true -- Mods so pelo inicio
+	tabs.about.hidden = true -- sem Sobre no menu principal
 	tv_main:add(tabs.content)
 	tv_main:add(tabs.about)
 
