@@ -342,7 +342,7 @@ if criar_config then
 				local padrao = nome:gsub("%p", "%%%0")
 				campos[nome] = fs:match("field%[[^;]+;[^;]+;" .. padrao .. ";[^;]*;([^%]]*)%]")
 			end
-			fs = fs .. "button[13.5,10.2;3,0.9;sobre_btn;Sobre]"
+			fs = fs .. "style[sobre_btn;bgimg=;bgcolor=#2B2B2BCC;textcolor=#FFFFFF]button[0.35,9.15;3.7,0.85;sobre_btn;Sobre]"
 			return (fs:gsub("\1", "\\]"):gsub("\2", "\\;"))
 		end
 
