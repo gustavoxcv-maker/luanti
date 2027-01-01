@@ -271,25 +271,39 @@ void GUIButton::draw()
 	IGUISkin *skin = Environment->getSkin();
 	// END PATCH
 
+	// Barra cinza fina embaixo: ao clicar, o botao desce e cobre a barra.
+	s32 barra_h = std::max(3, AbsoluteRect.getHeight() / 12);
+	core::rect<s32> rect = AbsoluteRect;
+	if (ClickFlash) {
+		rect.UpperLeftCorner.Y += barra_h;
+		rect.LowerRightCorner.Y += barra_h;
+	} else {
+		core::rect<s32> barra(AbsoluteRect.UpperLeftCorner.X,
+			AbsoluteRect.LowerRightCorner.Y,
+			AbsoluteRect.LowerRightCorner.X,
+			AbsoluteRect.LowerRightCorner.Y + barra_h);
+		driver->draw2DRectangle(video::SColor(255, 90, 90, 90), barra, &AbsoluteClippingRect);
+	}
+
 	if (DrawBorder)
 	{
 		if (!Pressed)
 		{
 			// PATCH
-			skin->drawColored3DButtonPaneStandard(this, AbsoluteRect,
+			skin->drawColored3DButtonPaneStandard(this, rect,
 					&AbsoluteClippingRect, Colors);
 			// END PATCH
 		}
 		else
 		{
 			// PATCH
-			skin->drawColored3DButtonPanePressed(this, AbsoluteRect,
+			skin->drawColored3DButtonPanePressed(this, rect,
 					&AbsoluteClippingRect, Colors);
 			// END PATCH
 		}
 	}
 
-	const core::position2di buttonCenter(AbsoluteRect.getCenter());
+	const core::position2di buttonCenter(rect.getCenter());
 	// PATCH
 	// The image changes based on the state, so we use the default every time.
 	EGUI_BUTTON_IMAGE_STATE imageState = EGBIS_IMAGE_UP;
@@ -320,12 +334,12 @@ void GUIButton::draw()
 		video::SColor image_colors[] = { BgColor, BgColor, BgColor, BgColor };
 		if (BgMiddle.getArea() == 0) {
 			driver->draw2DImage(texture,
-					ScaleImage? AbsoluteRect : core::rect<s32>(pos, sourceRect.getSize()),
+					ScaleImage? rect : core::rect<s32>(pos, sourceRect.getSize()),
 					sourceRect, &AbsoluteClippingRect,
 					image_colors, UseAlphaChannel);
 		} else {
 			draw2DImage9Slice(driver, texture,
-					ScaleImage ? AbsoluteRect : core::rect<s32>(pos, sourceRect.getSize()),
+					ScaleImage ? rect : core::rect<s32>(pos, sourceRect.getSize()),
 					sourceRect, BgMiddle, &AbsoluteClippingRect, image_colors);
 		}
 		// END PATCH
@@ -355,7 +369,14 @@ void GUIButton::draw()
 		}
 	}
 
-	IGUIElement::draw();
+	if (ClickFlash) {
+		core::rect<s32> salvo = AbsoluteRect;
+		AbsoluteRect = rect;
+		IGUIElement::draw();
+		AbsoluteRect = salvo;
+	} else {
+		IGUIElement::draw();
+	}
 }
 
 void GUIButton::drawSprite(EGUI_BUTTON_STATE state, u32 startTime, const core::position2di& center)
