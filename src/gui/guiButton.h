@@ -259,6 +259,11 @@ private:
 	bool IsPushButton = false;
 	bool Pressed = false;
 	bool ClickFlash = false;
+	// Deslizar o dedo nao ativa: so clique rapido.
+	s32 PressX = 0;
+	s32 PressY = 0;
+	u64 PressTime = 0;
+	bool PressMoved = false;
 	bool UseAlphaChannel = false;
 	bool DrawBorder = true;
 	bool ScaleImage = false;

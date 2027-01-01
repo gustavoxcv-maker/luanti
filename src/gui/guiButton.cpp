@@ -189,9 +189,21 @@ bool GUIButton::OnEvent(const SEvent& event)
 			if ( !IsPushButton && AbsoluteClippingRect.isPointInside(
 						core::position2d<s32>(event.MouseInput.X, event.MouseInput.Y ))) {
 				Environment->setFocus(this);
+				PressX = event.MouseInput.X;
+				PressY = event.MouseInput.Y;
+				PressTime = porting::getTimeMs();
+				PressMoved = false;
 				setPressed(true);
 			}
 
+			return true;
+		}
+		else if (event.MouseInput.Event == EMIE_MOUSE_MOVED && Pressed)
+		{
+			s32 dx = event.MouseInput.X - PressX;
+			s32 dy = event.MouseInput.Y - PressY;
+			if (dx * dx + dy * dy > 30 * 30)
+				PressMoved = true;
 			return true;
 		}
 		else
@@ -213,7 +225,8 @@ bool GUIButton::OnEvent(const SEvent& event)
 				setPressed(!Pressed);
 			}
 
-			if ((!IsPushButton && wasPressed && Parent) ||
+			bool deslizou = PressMoved || (porting::getTimeMs() - PressTime > 400);
+			if ((!IsPushButton && wasPressed && Parent && !deslizou) ||
 				(IsPushButton && wasPressed != Pressed))
 			{
 				ClickShiftState = event.MouseInput.Shift;
@@ -660,10 +673,8 @@ void GUIButton::setFromState()
 	// clique soltou = pressed (verde) durante o flash.
 	if (ClickFlash) {
 		state = static_cast<StyleSpec::State>(state | StyleSpec::STATE_PRESSED);
-	} else if (isHovered() && isPressed()) { // dedo encostado
+	} else if (isPressed()) { // dedo encostado = cinza
 		state = static_cast<StyleSpec::State>(state | StyleSpec::STATE_HOVERED);
-	} else if (isPressed()) {
-		state = static_cast<StyleSpec::State>(state | StyleSpec::STATE_PRESSED);
 	}
 
 	if (isFocused())
