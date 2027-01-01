@@ -536,14 +536,15 @@ local function get_formspec(dialogdata)
 		"formspec_version[6]",
 		"size[", tostring(tabsize.width), ",", tostring(tabsize.height + extra_h), "]",
 		core.settings:get_bool("touch_gui") and "padding[0.01,0.01]" or "",
-		"bgcolor[#0000]",
+		"bgcolor[#2E2E2EFF;both]",
 		"style_type[box;bgimg=]",
 
 		-- HACK: this is needed to allow resubmitting the same formspec
 		formspec_show_hack and " " or "",
 
 		"box[0,0;", tostring(tabsize.width), ",", tostring(tabsize.height), ";#0000008C]",
-		"box[0,0;", tostring(tabsize.width), ",0.8;#E8E8E8]",
+		"style[barra_topo;bgimg=" .. core.formspec_escape(defaulttexturedir .. "ui_botao.png") .. ";bgimg_middle=12,12,-12,-12;border=false]",
+		"button[0,0;", tostring(tabsize.width), ",0.8;barra_topo;]",
 		"label[6.8,0.5;" .. core.colorize("#222222", "CONFIGURACOES") .. "]",
 		"style[sobre_btn;bgimg=;bgcolor=#2B2B2B;textcolor=#FFFFFF]",
 		("button[0,%f;3,0.65;sobre_btn;Sobre]"):format(tabsize.height - 0.75),
@@ -637,6 +638,7 @@ local function get_formspec(dialogdata)
 
 		local comp_fs, used_h = comp:get_formspec(avail_w)
 		fs[#fs + 1] = comp_fs
+		fs[#fs + 1] = ("box[0,%f;%f,0.04;#111111]"):format(used_h + 0.08, avail_w)
 
 		fs[#fs + 1] = "style_type[image_button;border=false;padding=]"
 

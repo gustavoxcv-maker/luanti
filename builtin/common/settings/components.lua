@@ -117,10 +117,9 @@ local function make_field(converter, validator, stringifier)
 				self.resettable = core.settings:has(setting.name)
 
 				local fs = ("field[0,0.3;%f,0.8;%s;%s;%s]"):format(
-					avail_w - 1.5, setting.name, get_label(setting), core.formspec_escape(value))
+					avail_w, setting.name, get_label(setting), core.formspec_escape(value))
 				fs = fs .. ("field_enter_after_edit[%s;true]"):format(setting.name)
 				fs = fs .. ("field_close_on_enter[%s;false]"):format(setting.name) -- for pause menu env
-				fs = fs .. ("button[%f,0.3;1.5,0.8;%s;%s]"):format(avail_w - 1.5, "set_" .. setting.name, fgettext("Set"))
 
 				return fs, 1.1
 			end,
@@ -170,16 +169,23 @@ function make.bool(setting)
 			local value = core.settings:get_bool(setting.name, core.is_yes(setting.default))
 			self.resettable = core.settings:has(setting.name)
 
-			local fs = ("checkbox[0,0.25;%s;%s;%s]"):format(
-				setting.name, get_label(setting), tostring(value))
-			return fs, 0.5
+			local cor = value and "#3C8527" or "#6E6E6E"
+			local fs = ("label[0,0.45;%s]"):format(core.formspec_escape(get_label(setting)))
+			fs = fs .. ("style[tog_%s;bgimg=;bgcolor=%s;textcolor=#FFFFFF]"):format(setting.name, cor)
+			fs = fs .. ("button[%f,0.1;1.6,0.7;tog_%s;%s]"):format(
+				avail_w - 1.6, setting.name, value and "I" or "O")
+			return fs, 0.9
 		end,
 
 		on_submit = function(self, fields)
+			if fields["tog_" .. setting.name] then
+				local atual = core.settings:get_bool(setting.name, core.is_yes(setting.default))
+				core.settings:set_bool(setting.name, not atual)
+				return true
+			end
 			if fields[setting.name] == nil then
 				return false
 			end
-
 			core.settings:set_bool(setting.name, core.is_yes(fields[setting.name]))
 			return true
 		end,
