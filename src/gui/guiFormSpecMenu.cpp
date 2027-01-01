@@ -3760,7 +3760,8 @@ void GUIFormSpecMenu::drawMenu()
 		int atual = (int)(ciclo / 27.0) % 4;
 		double dentro = ciclo - atual * 27.0;
 		auto desenha = [&](int idx, u8 alfa) {
-			video::ITexture *tex = m_tsrc->getTexture(quadros[idx]);
+			std::string caminho = porting::path_share + "/textures/base/pack/" + quadros[idx];
+			video::ITexture *tex = driver->getTexture(caminho.c_str());
 			if (!tex)
 				return;
 			video::SColor cor(alfa, 255, 255, 255);
