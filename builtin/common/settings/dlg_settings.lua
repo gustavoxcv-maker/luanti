@@ -542,6 +542,10 @@ local function get_formspec(dialogdata)
 		formspec_show_hack and " " or "",
 
 		"box[0,0;", tostring(tabsize.width), ",", tostring(tabsize.height), ";#0000008C]",
+		"box[0,0;", tostring(tabsize.width), ",0.8;#E8E8E8]",
+		"label[6.8,0.5;CONFIGURACOES]",
+		"style[sobre_btn;bgimg=;bgcolor=#2B2B2B;textcolor=#FFFFFF]",
+		("button[0,%f;3,0.65;sobre_btn;Sobre]"):format(tabsize.height - 0.75),
 
 		("button[0,%f;%f,0.8;back;%s]"):format(
 				tabsize.height + 0.2, back_w,
@@ -561,19 +565,19 @@ local function get_formspec(dialogdata)
 			back_w + 3*0.2 + checkbox_w, tabsize.height + 0.6,
 			fgettext("Show advanced settings"), tostring(show_advanced)),
 
-		"field[0.25,0.25;", tostring(search_width), ",0.75;search_query;;",
+		"field[0.25,1.05;", tostring(search_width), ",0.75;search_query;;",
 			core.formspec_escape(dialogdata.query or ""), "]",
 		"field_enter_after_edit[search_query;true]",
 		"field_close_on_enter[search_query;false]", -- for pause menu env
-		"container[", tostring(search_width + 0.25), ", 0.25]",
+		"container[", tostring(search_width + 0.25), ", 1.05]",
 			"image_button[0,0;0.75,0.75;", core.formspec_escape(defaulttexturedir .. "search.png"), ";search;]",
 			"image_button[0.75,0;0.75,0.75;", core.formspec_escape(defaulttexturedir .. "clear.png"), ";search_clear;]",
 			"tooltip[search;", fgettext("Search"), "]",
 			-- TRANSLATORS: Tooltip of a button that clears input
 			"tooltip[search_clear;", fgettext("Clear"), "]",
 		"container_end[]",
-		("scroll_container[0.25,1.25;%f,%f;leftscroll;vertical;0.1;0]"):format(
-			left_pane_width, tabsize.height - 1.5),
+		("scroll_container[0.25,2.05;%f,%f;leftscroll;vertical;0.1;0]"):format(
+			left_pane_width, tabsize.height - 2.9),
 		"style_type[button;border=false;bgcolor=#3333]",
 		"style_type[button:hover;border=false;bgcolor=#6663]",
 	}
@@ -583,7 +587,7 @@ local function get_formspec(dialogdata)
 	for _, other_page in ipairs(filtered_pages) do
 		if other_page.section ~= last_section then
 			fs[#fs + 1] = ("label[0.1,%f;%s]"):format(
-				y + 0.41, core.colorize("#ff0", fgettext(other_page.section)))
+				y + 0.41, core.colorize("#ffffff", fgettext(other_page.section)))
 			last_section = other_page.section
 			y = y + 0.82
 		end
@@ -604,8 +608,8 @@ local function get_formspec(dialogdata)
 	fs[#fs + 1] = "scroll_container_end[]"
 
 	if y >= tabsize.height - 1.25 then
-		fs[#fs + 1] = ("scrollbar[%f,1.25;%f,%f;vertical;leftscroll;%f]"):format(
-				left_pane_width + 0.25, scrollbar_w, tabsize.height - 1.5, dialogdata.leftscroll or 0)
+		fs[#fs + 1] = ("scrollbar[%f,2.05;%f,%f;vertical;leftscroll;%f]"):format(
+				left_pane_width + 0.25, scrollbar_w, tabsize.height - 2.9, dialogdata.leftscroll or 0)
 	end
 
 	fs[#fs + 1] = "style_type[button;border=;bgcolor=]"
@@ -615,8 +619,8 @@ local function get_formspec(dialogdata)
 	end
 
 	local right_pane_width = tabsize.width - left_pane_width - 0.375 - 2*scrollbar_w - 0.25
-	fs[#fs + 1] = ("scroll_container[%f,0;%f,%f;rightscroll;vertical;0.1;0.25]"):format(
-			tabsize.width - right_pane_width - scrollbar_w, right_pane_width, tabsize.height)
+	fs[#fs + 1] = ("scroll_container[%f,0.9;%f,%f;rightscroll;vertical;0.1;0.25]"):format(
+			tabsize.width - right_pane_width - scrollbar_w, right_pane_width, tabsize.height - 0.9)
 
 	y = 0.25
 	for i, comp in ipairs(dialogdata.components) do
@@ -737,6 +741,17 @@ local function regenerate_page_list(dialogdata)
 end
 
 local function buttonhandler(this, fields)
+	if fields.sobre_btn then
+		local maintab = ui.find_by_name("maintab")
+		if maintab then
+			this:hide()
+			maintab.hidden = false
+			maintab:set_tab("about")
+			maintab:show()
+			ui.update()
+		end
+		return true
+	end
 	local dialogdata = this.data
 	dialogdata.leftscroll = core.explode_scrollbar_event(fields.leftscroll).value or dialogdata.leftscroll
 	dialogdata.rightscroll = core.explode_scrollbar_event(fields.rightscroll).value or dialogdata.rightscroll
