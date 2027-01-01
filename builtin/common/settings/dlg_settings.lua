@@ -515,8 +515,8 @@ local function get_formspec(dialogdata)
 
 	local extra_h = 1 -- not included in tabsize.height
 	local tabsize = {
-		width = core.settings:get_bool("touch_gui") and 16.5 or 15.5,
-		height = core.settings:get_bool("touch_gui") and (10 - extra_h) or 12,
+		width = 19.5,
+		height = 9.8 - extra_h,
 	}
 
 	local scrollbar_w = core.settings:get_bool("touch_gui") and 0.6 or 0.4
@@ -543,8 +543,8 @@ local function get_formspec(dialogdata)
 		formspec_show_hack and " " or "",
 
 		"box[0,0;", tostring(tabsize.width), ",", tostring(tabsize.height), ";#0000008C]",
-		"image[0,0.8;", tostring(tabsize.width), ",", tostring(tabsize.height - 0.8), ";", core.formspec_escape(defaulttexturedir .. "ui_painel.png"), "]",
-		"image[0,0;", tostring(tabsize.width), ",0.8;", core.formspec_escape(defaulttexturedir .. "ui_botao.png"), "]",
+		"image[-0.6,0.8;", tostring(tabsize.width + 1.2), ",", tostring(tabsize.height - 0.8), ";", core.formspec_escape(defaulttexturedir .. "ui_painel.png"), "]",
+		"image[-0.6,-0.1;", tostring(tabsize.width + 1.2), ",0.9;", core.formspec_escape(defaulttexturedir .. "ui_botao.png"), "]",
 		"label[6.8,0.5;" .. core.colorize("#222222", "CONFIGURACOES") .. "]",
 		"style[sobre_btn;bgimg=;bgcolor=#2B2B2B;textcolor=#FFFFFF]",
 		("button[0,%f;3,0.65;sobre_btn;Sobre]"):format(tabsize.height - 0.75),
