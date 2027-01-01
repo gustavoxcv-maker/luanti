@@ -98,7 +98,7 @@ local function formspec(data)
 			local nomes = {play = "Jogar", config = "Opções",
 				mods = "Mods"}
 			verde_fs = string.format(
-				"style[verdebtn;bgimg=%s;bgimg_middle=12,12,-12,-12;" ..
+				"style[verdebtn;bgimg=%s;bgimg_middle=18,18,-18,-18;" ..
 				"border=false;textcolor=#FFFFFF]" ..
 				"button[%.2f,%.2f;%.2f,1.45;verdebtn;%s]",
 				tex("ui_botao_verde2.png"),
@@ -320,7 +320,7 @@ if core.set_formspec_prepend then
 		textura_botao("ui_botao_hover.png") ..
 		";bgimg_pressed=" ..
 		textura_botao("ui_botao_verde2.png") ..
-		";bgimg_middle=12,12,-12,-12;border=false;textcolor=#3F3F3F;bgcolor=#FFFFFF;bgcolor_hovered=#FFFFFF;bgcolor_pressed=#FFFFFF]" ..
+		";bgimg_middle=18,18,-18,-18;border=false;textcolor=#3F3F3F;bgcolor=#FFFFFF;bgcolor_hovered=#FFFFFF;bgcolor_pressed=#FFFFFF]" ..
 		"style_type[box;bgimg=" .. defaulttexturedir ..
 		"ui_caixa.png;bgimg_middle=4,4,-4,-4]")
 end
