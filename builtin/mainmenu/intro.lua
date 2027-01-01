@@ -320,7 +320,7 @@ if criar_config then
 			local folha = intro.data.folha or 1
 			local fundo_cfg = ""
 			fs = fs:gsub("(size%[[^%]]*%])",
-				"%1padding[0.01,0.01]bgcolor[;neither]" ..
+				"%1padding[0.01,0.01]bgcolor[;neither]box[-0.5,-0.1;18,11;#2E2E2EDD]box[-0.5,-0.9;18,0.8;#E8E8E8]label[7,-0.55;CONFIGURACOES]" ..
 				fundo_cfg:gsub("%%", "%%%%"), 1)
 
 			fs = fs:gsub("checkbox%[([^,;]+),([^;]+);([^;%]]+);([^;%]]*);?([^%]]*)%]",
@@ -342,7 +342,7 @@ if criar_config then
 				local padrao = nome:gsub("%p", "%%%0")
 				campos[nome] = fs:match("field%[[^;]+;[^;]+;" .. padrao .. ";[^;]*;([^%]]*)%]")
 			end
-			fs = fs .. "style[sobre_btn;bgimg=;bgcolor=#2B2B2BCC;textcolor=#FFFFFF]button[0.35,9.15;3.7,0.85;sobre_btn;Sobre]"
+			fs = fs .. "style[sobre_btn;bgimg=;bgcolor=#2B2B2BCC;textcolor=#FFFFFF]button[0.35,8.4;3.7,0.7;sobre_btn;Sobre]"
 			return (fs:gsub("\1", "\\]"):gsub("\2", "\\;"))
 		end
 
