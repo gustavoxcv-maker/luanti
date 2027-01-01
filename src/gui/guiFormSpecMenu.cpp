@@ -3746,6 +3746,38 @@ void GUIFormSpecMenu::drawMenu()
 	if (m_bgnonfullscreen)
 		driver->draw2DRectangle(m_bgcolor, AbsoluteRect, &AbsoluteClippingRect);
 
+	// Fundo dos menus renderizado pelo motor: passa os
+	// quadros das estacoes misturando um no outro, cobrindo
+	// a tela toda em qualquer tamanho. So no menu principal.
+	if (!m_client && m_tsrc) {
+		static const char *quadros[4] = {
+			"clima_primavera.jpg", "clima_verao.jpg",
+			"clima_outono.jpg", "clima_inverno.jpg"};
+		u64 agora = porting::getTimeMs();
+		// Ciclo de 108 s, 27 s por estacao, mistura nos
+		// ultimos 6 s de cada uma.
+		double ciclo = (agora % 108000) / 1000.0;
+		int atual = (int)(ciclo / 27.0) % 4;
+		double dentro = ciclo - atual * 27.0;
+		auto desenha = [&](int idx, u8 alfa) {
+			video::ITexture *tex = m_tsrc->getTexture(quadros[idx]);
+			if (!tex)
+				return;
+			video::SColor cor(alfa, 255, 255, 255);
+			video::SColor cores[4] = {cor, cor, cor, cor};
+			driver->draw2DImage(tex, allbg,
+				core::rect<s32>(0, 0, tex->getSize().X,
+					tex->getSize().Y),
+				&allbg, cores, true);
+		};
+		desenha(atual, 255);
+		if (dentro > 21.0) {
+			double f = (dentro - 21.0) / 6.0;
+			f = f * f * (3.0 - 2.0 * f);
+			desenha((atual + 1) % 4, (u8)(f * 255));
+		}
+	}
+
 	/*
 		Draw rect_mode tooltip
 	*/
