@@ -537,13 +537,14 @@ local function get_formspec(dialogdata)
 		"size[", tostring(tabsize.width), ",", tostring(tabsize.height + extra_h), "]",
 		core.settings:get_bool("touch_gui") and "padding[0.01,0.01]" or "",
 		"bgcolor[#0000]",
+		"style_type[box;bgimg=]",
 
 		-- HACK: this is needed to allow resubmitting the same formspec
 		formspec_show_hack and " " or "",
 
 		"box[0,0;", tostring(tabsize.width), ",", tostring(tabsize.height), ";#0000008C]",
 		"box[0,0;", tostring(tabsize.width), ",0.8;#E8E8E8]",
-		"label[6.8,0.5;CONFIGURACOES]",
+		"label[6.8,0.5;" .. core.colorize("#222222", "CONFIGURACOES") .. "]",
 		"style[sobre_btn;bgimg=;bgcolor=#2B2B2B;textcolor=#FFFFFF]",
 		("button[0,%f;3,0.65;sobre_btn;Sobre]"):format(tabsize.height - 0.75),
 
