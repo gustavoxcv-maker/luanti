@@ -98,10 +98,15 @@ local function formspec(data)
 		local verde_fs = ""
 		if data.verde then
 			local ys = {play = 10.0, config = 11.75, mods = 13.5}
+			local nomes = {play = "Jogar", config = "Opções",
+				mods = "Mods"}
 			verde_fs = string.format(
-				"image[%.2f,%.2f;%.2f,1.45;%s]",
+				"box[%.2f,%.2f;%.2f,1.45;#5FA843]" ..
+				"label[%.2f,%.2f;%s]",
 				jx, ys[data.verde] or 10.0, jw,
-				tex("ui_botao_verde2.png"))
+				largura / 2 - 0.7,
+				(ys[data.verde] or 10.0) + 0.72,
+				nomes[data.verde] or "")
 		end
 		play_fs = string.format(
 			"style_type[box;bgimg=]" ..
@@ -174,7 +179,7 @@ local function buttons(dlg, fields)
 		dlg.data.verde = nome
 		ui.update()
 		if core.after then
-			core.after(0.35, function()
+			core.after(0.6, function()
 				dlg.data.verde = nil
 				acao()
 			end)
