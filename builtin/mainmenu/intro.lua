@@ -217,13 +217,13 @@ intro.data.folha = 1
 
 -- Menu e fundo sao duas partes separadas, cada um no seu
 -- tempo: fundo troca de folha a cada 14 s (ultima 10 s),
--- logo aparece em 3,3 s e botoes em 6,5 s. Uma fila so de
+-- logo aparece em 1,2 s e botoes em 3,0 s. Uma fila so de
 -- tempos, pra um nao atrasar o outro.
 local function agendar()
 	local quadros = {7, 7, 7, 7, 7, 7, 7, 5}
 	local eventos = {
-		{3.3, function() intro.data.logo_pronto = true end},
-		{6.5, function() intro.data.play_pronto = true end},
+		{1.2, function() intro.data.logo_pronto = true end},
+		{3.0, function() intro.data.play_pronto = true end},
 	}
 	local t = 0
 	for i = 1, 8 do
