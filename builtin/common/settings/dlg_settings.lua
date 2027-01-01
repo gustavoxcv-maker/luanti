@@ -543,8 +543,8 @@ local function get_formspec(dialogdata)
 		formspec_show_hack and " " or "",
 
 		"box[0,0;", tostring(tabsize.width), ",", tostring(tabsize.height), ";#0000008C]",
-		"style[barra_topo;bgimg=" .. core.formspec_escape(defaulttexturedir .. "ui_botao.png") .. ";bgimg_middle=12,12,-12,-12;border=false]",
-		"button[0,0;", tostring(tabsize.width), ",0.8;barra_topo;]",
+		"image[0,0.8;", tostring(tabsize.width), ",", tostring(tabsize.height - 0.8), ";", core.formspec_escape(defaulttexturedir .. "ui_painel.png"), "]",
+		"image[0,0;", tostring(tabsize.width), ",0.8;", core.formspec_escape(defaulttexturedir .. "ui_botao.png"), "]",
 		"label[6.8,0.5;" .. core.colorize("#222222", "CONFIGURACOES") .. "]",
 		"style[sobre_btn;bgimg=;bgcolor=#2B2B2B;textcolor=#FFFFFF]",
 		("button[0,%f;3,0.65;sobre_btn;Sobre]"):format(tabsize.height - 0.75),
