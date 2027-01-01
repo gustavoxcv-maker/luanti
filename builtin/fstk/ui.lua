@@ -229,6 +229,7 @@ core.event_handler = function(event)
 						not ui.find_by_name("dlg_exit") then
 					local dlg = create_exit_dialog()
 					dlg:set_parent(intro)
+					intro:hide()
 					dlg:show()
 				end
 			end
