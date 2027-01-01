@@ -101,11 +101,11 @@ local function formspec(data)
 			local nomes = {play = "Jogar", config = "Opções",
 				mods = "Mods"}
 			verde_fs = string.format(
-				"box[%.2f,%.2f;%.2f,1.45;#5FA843]" ..
-				"label[%.2f,%.2f;%s]",
+				"style[verdebtn;bgimg=%s;bgimg_middle=12,12,-12,-12;" ..
+				"border=false;textcolor=#FFFFFF]" ..
+				"button[%.2f,%.2f;%.2f,1.45;verdebtn;%s]",
+				tex("ui_botao_verde2.png"),
 				jx, ys[data.verde] or 10.0, jw,
-				largura / 2 - 0.7,
-				(ys[data.verde] or 10.0) + 0.72,
 				nomes[data.verde] or "")
 		end
 		play_fs = string.format(

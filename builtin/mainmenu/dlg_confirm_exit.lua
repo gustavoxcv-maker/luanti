@@ -34,8 +34,7 @@ local function exit_dialog_buttonhandler(this, fields)
 		if os and os.exit then os.exit(0) end
 		return true
 	elseif fields.btn_quit_confirm_cancel then
-		this:delete()
-		this:show()
+		this:delete() -- volta pra tela de inicio
 		return true
 	end
 end
