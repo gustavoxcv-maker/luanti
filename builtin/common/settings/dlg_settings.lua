@@ -513,7 +513,7 @@ local function get_formspec(dialogdata)
 	local page_id = dialogdata.page_id or "accessibility"
 	local page = filtered_page_by_id[page_id]
 
-	local extra_h = 1 -- not included in tabsize.height
+	local extra_h = 0
 	local tabsize = {
 		width = 19.5,
 		height = 9.8 - extra_h,
@@ -536,7 +536,7 @@ local function get_formspec(dialogdata)
 		"formspec_version[6]",
 		"size[", tostring(tabsize.width), ",", tostring(tabsize.height + extra_h), "]",
 		core.settings:get_bool("touch_gui") and "padding[0.01,0.01]" or "",
-		"bgcolor[#2E2E2EFF;both]",
+		"bgcolor[#2E2E2EFF;fullscreen]",
 		"style_type[box;bgimg=]",
 
 		-- HACK: this is needed to allow resubmitting the same formspec
@@ -544,30 +544,15 @@ local function get_formspec(dialogdata)
 
 		"box[0,0;", tostring(tabsize.width), ",", tostring(tabsize.height), ";#0000008C]",
 		"image[-0.6,0.8;", tostring(tabsize.width + 1.2), ",", tostring(tabsize.height - 0.8), ";", core.formspec_escape(defaulttexturedir .. "ui_painel.png"), "]",
-		"image[-0.6,-0.1;", tostring(tabsize.width + 1.2), ",0.9;", core.formspec_escape(defaulttexturedir .. "ui_botao.png"), "]",
+		"image[-0.6,-0.1;", tostring(tabsize.width + 1.2), ",0.9;", core.formspec_escape(defaulttexturedir .. "ui_barra.png"), "]",
 		"label[6.8,0.5;" .. core.colorize("#222222", "CONFIGURACOES") .. "]",
 		"style[sobre_btn;bgimg=;bgcolor=#2B2B2B;textcolor=#FFFFFF]",
 		("button[0,%f;3,0.65;sobre_btn;Sobre]"):format(tabsize.height - 0.75),
 
-		("button[0,%f;%f,0.8;back;%s]"):format(
-				tabsize.height + 0.2, back_w,
+		("button[0,0.05;1.6,0.7;back;%s]"):format(
 				-- TRANSLATORS: Button text to go back
 				fgettext("Back")),
 
-		("box[%f,%f;%f,0.8;#0000008C]"):format(
-			back_w + 0.2, tabsize.height + 0.2, checkbox_w),
-		("checkbox[%f,%f;show_technical_names;%s;%s]"):format(
-			back_w + 2*0.2, tabsize.height + 0.6,
-			-- TRANSLATORS: Checkbox that toggles displaying the technical setting names
-			fgettext("Show technical names"), tostring(show_technical_names)),
-
-		("box[%f,%f;%f,0.8;#0000008C]"):format(
-			back_w + 2*0.2 + checkbox_w, tabsize.height + 0.2, checkbox_w),
-		("checkbox[%f,%f;show_advanced;%s;%s]"):format(
-			back_w + 3*0.2 + checkbox_w, tabsize.height + 0.6,
-			fgettext("Show advanced settings"), tostring(show_advanced)),
-
-		"field[0.25,1.05;", tostring(search_width), ",0.75;search_query;;",
 			core.formspec_escape(dialogdata.query or ""), "]",
 		"field_enter_after_edit[search_query;true]",
 		"field_close_on_enter[search_query;false]", -- for pause menu env
@@ -615,6 +600,12 @@ local function get_formspec(dialogdata)
 	end
 
 	fs[#fs + 1] = "style_type[button;border=;bgcolor=]"
+	if page_id == "graphics" then
+		fs[#fs + 1] = ("checkbox[%f,1.0;show_technical_names;%s;%s]"):format(
+			tabsize.width - 8, fgettext("Show technical names"), tostring(show_technical_names))
+		fs[#fs + 1] = ("checkbox[%f,1.5;show_advanced;%s;%s]"):format(
+			tabsize.width - 8, fgettext("Show advanced settings"), tostring(show_advanced))
+	end
 
 	if not dialogdata.components then
 		dialogdata.components = page and build_page_components(page) or {}
