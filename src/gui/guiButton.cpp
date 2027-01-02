@@ -276,7 +276,6 @@ void GUIButton::draw()
 	core::rect<s32> rect = AbsoluteRect;
 	if (ClickFlash) {
 		rect.UpperLeftCorner.Y += barra_h;
-		rect.LowerRightCorner.Y += barra_h;
 	} else {
 	}
 
