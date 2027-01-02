@@ -285,7 +285,7 @@ void GUIButton::draw()
 		driver->draw2DRectangle(video::SColor(255, 90, 90, 90), barra, &AbsoluteClippingRect);
 	}
 
-	if (DrawBorder)
+	if (DrawBorder && !ButtonImages[(u32)EGBIS_IMAGE_UP].Texture)
 	{
 		if (!Pressed)
 		{
