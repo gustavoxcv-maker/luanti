@@ -302,7 +302,36 @@ void GUIButton::draw()
 	// The image changes based on the state, so we use the default every time.
 	EGUI_BUTTON_IMAGE_STATE imageState = EGBIS_IMAGE_UP;
 	// END PATCH
-	if ( ButtonImages[(u32)imageState].Texture )
+	if ( ButtonImages[(u32)imageState].Texture && BgMiddle.getArea() != 0 )
+	{
+		// Padrao Bedrock desenhado pelo motor, sem textura esticada.
+		video::SColor preto(255, 10, 10, 10);
+		video::SColor cor = ClickFlash ? video::SColor(255, 70, 160, 50)
+			: (isPressed() ? video::SColor(255, 150, 150, 150)
+						: video::SColor(255, 215, 215, 215));
+		video::SColor moldura = ClickFlash ? video::SColor(255, 140, 220, 110)
+			: video::SColor(255, 255, 255, 255);
+		s32 borda = std::max(2, AbsoluteRect.getHeight() / 24);
+		core::rect<s32> parte = rect;
+		if (!ClickFlash)
+			parte.LowerRightCorner.Y -= barra_h;
+		driver->draw2DRectangle(preto, rect, &AbsoluteClippingRect);
+		core::rect<s32> dentro = parte;
+		dentro.UpperLeftCorner.X += borda; dentro.UpperLeftCorner.Y += borda;
+		dentro.LowerRightCorner.X -= borda; dentro.LowerRightCorner.Y -= borda;
+		driver->draw2DRectangle(cor, dentro, &AbsoluteClippingRect);
+		// moldura clara nas 4 partes da parte branca/verde
+		driver->draw2DRectangle(moldura, core::rect<s32>(dentro.UpperLeftCorner.X, dentro.UpperLeftCorner.Y, dentro.LowerRightCorner.X, dentro.UpperLeftCorner.Y + borda), &AbsoluteClippingRect);
+		driver->draw2DRectangle(moldura, core::rect<s32>(dentro.UpperLeftCorner.X, dentro.LowerRightCorner.Y - borda, dentro.LowerRightCorner.X, dentro.LowerRightCorner.Y), &AbsoluteClippingRect);
+		driver->draw2DRectangle(moldura, core::rect<s32>(dentro.UpperLeftCorner.X, dentro.UpperLeftCorner.Y, dentro.UpperLeftCorner.X + borda, dentro.LowerRightCorner.Y), &AbsoluteClippingRect);
+		driver->draw2DRectangle(moldura, core::rect<s32>(dentro.LowerRightCorner.X - borda, dentro.UpperLeftCorner.Y, dentro.LowerRightCorner.X, dentro.LowerRightCorner.Y), &AbsoluteClippingRect);
+		if (!ClickFlash) {
+			core::rect<s32> barra(rect.UpperLeftCorner.X + borda, parte.LowerRightCorner.Y, rect.LowerRightCorner.X - borda, rect.LowerRightCorner.Y - borda);
+			driver->draw2DRectangle(video::SColor(255, 90, 90, 90), barra, &AbsoluteClippingRect);
+			driver->draw2DRectangle(preto, core::rect<s32>(barra.UpperLeftCorner.X, barra.UpperLeftCorner.Y, barra.LowerRightCorner.X, barra.UpperLeftCorner.Y + borda / 2), &AbsoluteClippingRect);
+		}
+	}
+	else if ( ButtonImages[(u32)imageState].Texture )
 	{
 		core::position2d<s32> pos(buttonCenter);
 		core::rect<s32> sourceRect(ButtonImages[(u32)imageState].SourceRect);
