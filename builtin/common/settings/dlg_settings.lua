@@ -514,8 +514,8 @@ local function get_formspec(dialogdata)
 
 	local extra_h = 0
 	local tabsize = {
-		width = 22,
-		height = 10 - extra_h,
+		width = 24,
+		height = 10.8 - extra_h,
 	}
 
 	local scrollbar_w = core.settings:get_bool("touch_gui") and 0.6 or 0.4
@@ -545,15 +545,15 @@ local function get_formspec(dialogdata)
 		"box[0,0;", tostring(tabsize.width), ",", tostring(tabsize.height), ";#0000008C]",
 		"image[-0.6,0.8;", tostring(tabsize.width + 1.2), ",", tostring(tabsize.height - 0.8), ";", core.formspec_escape(defaulttexturedir .. "ui_painel.png"), "]",
 		"image[-0.6,-0.1;", tostring(tabsize.width + 1.2), ",0.9;", core.formspec_escape(defaulttexturedir .. "ui_barra.png"), "]",
-		"label[6.8,0.5;" .. core.colorize("#222222", "CONFIGURACOES") .. "]",
+		"label[10.2,0.5;" .. core.colorize("#222222", "CONFIGURACOES") .. "]",
 
 		("button[0,0.05;1.6,0.7;back;%s]"):format(
 				-- TRANSLATORS: Button text to go back
 				fgettext("Back")),
 		("scroll_container[0.25,1.05;%f,%f;leftscroll;vertical;0.1;0]"):format(
 			left_pane_width, tabsize.height - 1.9),
-		"style_type[button;border=false;bgimg=;bgimg_middle=0,0,0,0;bgcolor=#0000]",
-		"style_type[button:hover;border=false;bgimg=;bgimg_middle=0,0,0,0;bgcolor=#0000]",
+		"style_type[button;border=false;bgimg=;bgimg_hovered=;bgimg_pressed=;bgimg_middle=0,0,0,0;bgcolor=#0000;bgcolor_hovered=#0000;bgcolor_pressed=#0000]",
+		"style_type[button:hover;border=false;bgimg=;bgimg_hovered=;bgimg_pressed=;bgimg_middle=0,0,0,0;bgcolor=#0000;bgcolor_hovered=#0000;bgcolor_pressed=#0000]",
 		"style_type[button;textcolor=#FFFFFF]",
 		"style[back;border=false;bgimg=;bgcolor=#0000;textcolor=#222222]",
 	}
@@ -595,7 +595,7 @@ local function get_formspec(dialogdata)
 				left_pane_width + 0.25, scrollbar_w, tabsize.height - 2.9, dialogdata.leftscroll or 0)
 	end
 
-	fs[#fs + 1] = "style_type[button;border=false;bgimg=;bgimg_middle=0,0,0,0;bgcolor=#0000]"
+	fs[#fs + 1] = "style_type[button;border=false;bgimg=;bgimg_hovered=;bgimg_pressed=;bgimg_middle=0,0,0,0;bgcolor=#0000;bgcolor_hovered=#0000;bgcolor_pressed=#0000]"
 	if page and (page.name == "Graphics" or page.name == "Gráficos") then
 		fs[#fs + 1] = ("checkbox[%f,1.0;show_technical_names;%s;%s]"):format(
 			tabsize.width - 8, fgettext("Show technical names"), tostring(show_technical_names))
