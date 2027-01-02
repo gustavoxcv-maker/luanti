@@ -515,7 +515,7 @@ local function get_formspec(dialogdata)
 
 	local extra_h = 0
 	local tabsize = {
-		width = 19.5,
+		width = core.settings:get_bool("touch_gui") and 16.5 or 15.5,
 		height = 9.8 - extra_h,
 	}
 
@@ -535,6 +535,7 @@ local function get_formspec(dialogdata)
 	local fs = {
 		"formspec_version[6]",
 		"size[", tostring(tabsize.width), ",", tostring(tabsize.height + extra_h), "]",
+		"padding[0,0]",
 		core.settings:get_bool("touch_gui") and "padding[0.01,0.01]" or "",
 		"bgcolor[#2E2E2EFF;fullscreen]",
 		"style_type[box;bgimg=]",
@@ -600,7 +601,7 @@ local function get_formspec(dialogdata)
 	end
 
 	fs[#fs + 1] = "style_type[button;border=;bgcolor=]"
-	if page_id == "graphics" then
+	if page and (page.name == "Graphics" or page.name == "Gráficos") then
 		fs[#fs + 1] = ("checkbox[%f,1.0;show_technical_names;%s;%s]"):format(
 			tabsize.width - 8, fgettext("Show technical names"), tostring(show_technical_names))
 		fs[#fs + 1] = ("checkbox[%f,1.5;show_advanced;%s;%s]"):format(
