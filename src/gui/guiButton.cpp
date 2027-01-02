@@ -279,7 +279,7 @@ void GUIButton::draw()
 	} else {
 	}
 
-	if (DrawBorder && !ButtonImages[(u32)EGBIS_IMAGE_UP].Texture)
+	if (false && DrawBorder && !ButtonImages[(u32)EGBIS_IMAGE_UP].Texture)
 	{
 		if (!Pressed)
 		{
@@ -302,7 +302,7 @@ void GUIButton::draw()
 	// The image changes based on the state, so we use the default every time.
 	EGUI_BUTTON_IMAGE_STATE imageState = EGBIS_IMAGE_UP;
 	// END PATCH
-	if ( false && ButtonImages[(u32)imageState].Texture && BgMiddle.getArea() != 0 )
+	if ( ButtonImages[(u32)imageState].Texture && BgMiddle.getArea() != 0 )
 	{
 		// Padrao Bedrock desenhado pelo motor, sem textura esticada.
 		video::SColor preto(255, 10, 10, 10);
@@ -331,7 +331,7 @@ void GUIButton::draw()
 			driver->draw2DRectangle(preto, core::rect<s32>(barra.UpperLeftCorner.X, barra.UpperLeftCorner.Y, barra.LowerRightCorner.X, barra.UpperLeftCorner.Y + borda / 2), &AbsoluteClippingRect);
 		}
 	}
-	else if ( ButtonImages[(u32)imageState].Texture && BgMiddle.getArea() == 0 )
+	else if ( ButtonImages[(u32)imageState].Texture )
 	{
 		core::position2d<s32> pos(buttonCenter);
 		core::rect<s32> sourceRect(ButtonImages[(u32)imageState].SourceRect);
