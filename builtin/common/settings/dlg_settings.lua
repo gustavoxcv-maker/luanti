@@ -552,8 +552,8 @@ local function get_formspec(dialogdata)
 				fgettext("Back")),
 		("scroll_container[0.25,1.05;%f,%f;leftscroll;vertical;0.1;0]"):format(
 			left_pane_width, tabsize.height - 1.9),
-		"style_type[button;border=false;bgcolor=#3333]",
-		"style_type[button:hover;border=false;bgcolor=#6663]",
+		"style_type[button;border=false;bgimg=;bgimg_middle=0,0,0,0;bgcolor=#0000]",
+		"style_type[button:hover;border=false;bgimg=;bgimg_middle=0,0,0,0;bgcolor=#0000]",
 		"style_type[button;textcolor=#FFFFFF]",
 		"style[back;border=false;bgimg=;bgcolor=#0000;textcolor=#222222]",
 	}
@@ -595,7 +595,7 @@ local function get_formspec(dialogdata)
 				left_pane_width + 0.25, scrollbar_w, tabsize.height - 2.9, dialogdata.leftscroll or 0)
 	end
 
-	fs[#fs + 1] = "style_type[button;border=;bgcolor=]"
+	fs[#fs + 1] = "style_type[button;border=false;bgimg=;bgimg_middle=0,0,0,0;bgcolor=#0000]"
 	if page and (page.name == "Graphics" or page.name == "Gráficos") then
 		fs[#fs + 1] = ("checkbox[%f,1.0;show_technical_names;%s;%s]"):format(
 			tabsize.width - 8, fgettext("Show technical names"), tostring(show_technical_names))
