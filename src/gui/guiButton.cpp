@@ -278,11 +278,6 @@ void GUIButton::draw()
 		rect.UpperLeftCorner.Y += barra_h;
 		rect.LowerRightCorner.Y += barra_h;
 	} else {
-		core::rect<s32> barra(AbsoluteRect.UpperLeftCorner.X,
-			AbsoluteRect.LowerRightCorner.Y - barra_h,
-			AbsoluteRect.LowerRightCorner.X,
-			AbsoluteRect.LowerRightCorner.Y);
-		driver->draw2DRectangle(video::SColor(255, 90, 90, 90), barra, &AbsoluteClippingRect);
 	}
 
 	if (DrawBorder && !ButtonImages[(u32)EGBIS_IMAGE_UP].Texture)
