@@ -107,27 +107,13 @@ local function formspec(data)
 		end
 		play_fs = string.format(
 			"style_type[box;bgimg=]" ..
-			"box[%.2f,10.09;%.2f,1.45;#00000055]" ..
-			"box[%.2f,11.84;%.2f,1.45;#00000055]" ..
-			"box[%.2f,13.59;%.2f,1.45;#00000055]" ..
-			"box[%.2f,9.96;%.2f,1.53;#141414]" ..
-			"box[%.2f,11.71;%.2f,1.53;#141414]" ..
-			"box[%.2f,13.46;%.2f,1.53;#141414]" ..
 			"button[%.2f,10.0;%.2f,1.45;play" .. (data.vez or 0) ..
 			";Jogar]" ..
 			"button[%.2f,11.75;%.2f,1.45;config" .. (data.vez or 0) ..
 			";Opções]" ..
 			"button[%.2f,13.5;%.2f,1.45;mods" .. (data.vez or 0) ..
-			";Mods]" ..
-			"box[%.2f,11.24;%.2f,0.13;#D2D2D2]" ..
-			"box[%.2f,12.99;%.2f,0.13;#D2D2D2]" ..
-			"box[%.2f,14.74;%.2f,0.13;#D2D2D2]",
-			jx + 0.07, jw, jx + 0.07, jw, jx + 0.07, jw,
-			jx - 0.04, jw + 0.08, jx - 0.04, jw + 0.08,
-			jx - 0.04, jw + 0.08,
-			jx, jw, jx, jw, jx, jw,
-			jx + 0.08, jw - 0.16, jx + 0.08, jw - 0.16,
-			jx + 0.08, jw - 0.16) .. verde_fs
+			";Mods]",
+			jx, jw, jx, jw, jx, jw) .. verde_fs
 	end
 	-- Sem engrenagem: configuracoes pelo botao Opcoes.
 	return tela .. fundo .. logo_fs .. play_fs
