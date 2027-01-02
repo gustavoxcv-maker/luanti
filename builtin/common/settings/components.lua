@@ -181,7 +181,7 @@ function make.bool(setting)
 			local fs = ("label[0,0.45;%s]"):format(core.formspec_escape(get_label(setting)))
 			local img = value and "ui_interruptor_on.png" or "ui_interruptor_off.png"
 			fs = fs .. ("image_button[%f,0.1;1.6,0.8;%s;tog_%s;]"):format(
-				avail_w - 1.6, img, setting.name)
+				avail_w - 1.6, core.formspec_escape(defaulttexturedir .. img), setting.name)
 			return fs, 0.9
 		end,
 
