@@ -178,7 +178,7 @@ function make.bool(setting)
 			local value = core.settings:get_bool(setting.name, core.is_yes(setting.default))
 			self.resettable = core.settings:has(setting.name)
 
-			local fs = ("label[0,0.45;%s]"):format(core.formspec_escape(get_label(setting)))
+			local fs = "style_type[image_button;border=false;padding=0]" .. ("label[0,0.45;%s]"):format(core.formspec_escape(get_label(setting)))
 			local img = value and "ui_interruptor_on.png" or "ui_interruptor_off.png"
 			fs = fs .. ("image_button[%f,0.1;1.6,0.8;%s;tog_%s;]"):format(
 				avail_w - 1.6, core.formspec_escape(defaulttexturedir .. img), setting.name)

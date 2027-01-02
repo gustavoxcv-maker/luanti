@@ -117,7 +117,6 @@ local function load()
 		id = "accessibility",
 		title = fgettext_ne("Accessibility"),
 		content = {
-			"language",
 			{ heading = fgettext_ne("General") },
 			"font_size",
 			"chat_font_size",
@@ -417,7 +416,7 @@ function page_has_contents(page, actual_content)
 			page.id:sub(1, #"client_and_server") == "client_and_server" or
 			page.id:sub(1, #"mapgen") == "mapgen" or
 			page.id:sub(1, #"advanced") == "advanced"
-	local show_advanced = core.settings:get_bool("show_advanced")
+	local show_advanced = true
 	if is_advanced and not show_advanced then
 		return false
 	end
@@ -515,13 +514,13 @@ local function get_formspec(dialogdata)
 
 	local extra_h = 0
 	local tabsize = {
-		width = core.settings:get_bool("touch_gui") and 16.5 or 15.5,
-		height = 9.8 - extra_h,
+		width = 22,
+		height = 10 - extra_h,
 	}
 
 	local scrollbar_w = core.settings:get_bool("touch_gui") and 0.6 or 0.4
 
-	local left_pane_width = core.settings:get_bool("touch_gui") and 4.5 or 4.25
+	local left_pane_width = 5.5
 	local left_pane_padding = 0.25
 	local search_width = left_pane_width + scrollbar_w - (0.75 * 2)
 
@@ -569,12 +568,15 @@ local function get_formspec(dialogdata)
 			y = y + 0.82
 		end
 		fs[#fs + 1] = ("box[0,%f;%f,0.8;%s]"):format(
-			y, left_pane_width-left_pane_padding, other_page.id == page_id and "#467832FF" or "#3339")
+			y, left_pane_width-left_pane_padding, other_page.id == page_id and "#555555FF" or "#3339")
 		fs[#fs + 1] = ("button[0,%f;%f,0.8;page_%s;%s]")
 			:format(y, left_pane_width-left_pane_padding, other_page.id, fgettext(other_page.title))
 		y = y + 0.82
 	end
 
+	fs[#fs + 1] = ("box[0,%f;%f,0.8;%s]"):format(y, left_pane_width-left_pane_padding, page_id == "idioma" and "#555555FF" or "#3339")
+	fs[#fs + 1] = ("button[0,%f;%f,0.8;idioma_btn;Idioma]"):format(y, left_pane_width-left_pane_padding)
+	y = y + 0.82
 	fs[#fs + 1] = ("box[0,%f;%f,0.8;#3339]"):format(y, left_pane_width-left_pane_padding)
 	fs[#fs + 1] = ("button[0,%f;%f,0.8;sobre_btn;Sobre]"):format(y, left_pane_width-left_pane_padding)
 	y = y + 0.82
@@ -610,7 +612,21 @@ local function get_formspec(dialogdata)
 			tabsize.width - right_pane_width - scrollbar_w, right_pane_width, tabsize.height - 0.9)
 
 	y = 0.25
-	for i, comp in ipairs(dialogdata.components) do
+	if page_id == "idioma" then
+		local labels = get_setting_info("language").option_labels or {}
+		local atual = core.settings:get("language") or ""
+		local codigos = {}
+		for codigo in pairs(labels) do codigos[#codigos + 1] = codigo end
+		table.sort(codigos)
+		for _, codigo in ipairs(codigos) do
+			local marca = codigo == atual and "◈ " or "◇ "
+			fs[#fs + 1] = ("label[0.2,%f;%s]"):format(y + 0.45, core.formspec_escape(marca .. labels[codigo]))
+			fs[#fs + 1] = ("button[0,%f;%f,0.8;lang_%s;]"):format(y, right_pane_width - 0.25, codigo)
+			fs[#fs + 1] = ("box[0,%f;%f,0.04;#111111]"):format(y + 0.85, right_pane_width - 0.25)
+			y = y + 0.9
+		end
+	end
+	for i, comp in ipairs(page_id == "idioma" and {} or dialogdata.components) do
 		fs[#fs + 1] = ("container[0,%f]"):format(y)
 
 		local avail_w = right_pane_width - 0.25
@@ -702,6 +718,7 @@ local function get_formspec(dialogdata)
 				tabsize.width - scrollbar_w, scrollbar_w, tabsize.height, dialogdata.rightscroll or 0)
 	end
 
+	fs[#fs + 1] = "style[back;border=false;bgimg=;bgcolor=#0000;textcolor=#222222]"
 	return table.concat(fs, "")
 end
 
@@ -741,6 +758,20 @@ local function buttonhandler(this, fields)
 		return true
 	end
 	local dialogdata = this.data
+	if fields.idioma_btn then
+		dialogdata.page_id = "idioma"
+		dialogdata.components = nil
+		dialogdata.rightscroll = 0
+		return true
+	end
+	for nome, _ in pairs(fields) do
+		local codigo = nome:match("^lang_(.*)$")
+		if codigo ~= nil then
+			core.settings:set("language", codigo)
+			write_settings_early()
+			return true
+		end
+	end
 	dialogdata.leftscroll = core.explode_scrollbar_event(fields.leftscroll).value or dialogdata.leftscroll
 	dialogdata.rightscroll = core.explode_scrollbar_event(fields.rightscroll).value or dialogdata.rightscroll
 	dialogdata.query = fields.search_query
