@@ -547,27 +547,15 @@ local function get_formspec(dialogdata)
 		"image[-0.6,0.8;", tostring(tabsize.width + 1.2), ",", tostring(tabsize.height - 0.8), ";", core.formspec_escape(defaulttexturedir .. "ui_painel.png"), "]",
 		"image[-0.6,-0.1;", tostring(tabsize.width + 1.2), ",0.9;", core.formspec_escape(defaulttexturedir .. "ui_barra.png"), "]",
 		"label[6.8,0.5;" .. core.colorize("#222222", "CONFIGURACOES") .. "]",
-		"style[sobre_btn;bgimg=;bgcolor=#2B2B2B;textcolor=#FFFFFF]",
-		("button[0,%f;3,0.65;sobre_btn;Sobre]"):format(tabsize.height - 0.75),
 
 		("button[0,0.05;1.6,0.7;back;%s]"):format(
 				-- TRANSLATORS: Button text to go back
 				fgettext("Back")),
-
-			core.formspec_escape(dialogdata.query or ""), "]",
-		"field_enter_after_edit[search_query;true]",
-		"field_close_on_enter[search_query;false]", -- for pause menu env
-		"container[", tostring(search_width + 0.25), ", 1.05]",
-			"image_button[0,0;0.75,0.75;", core.formspec_escape(defaulttexturedir .. "search.png"), ";search;]",
-			"image_button[0.75,0;0.75,0.75;", core.formspec_escape(defaulttexturedir .. "clear.png"), ";search_clear;]",
-			"tooltip[search;", fgettext("Search"), "]",
-			-- TRANSLATORS: Tooltip of a button that clears input
-			"tooltip[search_clear;", fgettext("Clear"), "]",
-		"container_end[]",
-		("scroll_container[0.25,2.05;%f,%f;leftscroll;vertical;0.1;0]"):format(
-			left_pane_width, tabsize.height - 2.9),
+		("scroll_container[0.25,1.05;%f,%f;leftscroll;vertical;0.1;0]"):format(
+			left_pane_width, tabsize.height - 1.9),
 		"style_type[button;border=false;bgcolor=#3333]",
 		"style_type[button:hover;border=false;bgcolor=#6663]",
+		"style_type[button;textcolor=#FFFFFF]",
 	}
 
 	local y = 0
@@ -585,6 +573,10 @@ local function get_formspec(dialogdata)
 			:format(y, left_pane_width-left_pane_padding, other_page.id, fgettext(other_page.title))
 		y = y + 0.82
 	end
+
+	fs[#fs + 1] = ("box[0,%f;%f,0.8;#3339]"):format(y, left_pane_width-left_pane_padding)
+	fs[#fs + 1] = ("button[0,%f;%f,0.8;sobre_btn;Sobre]"):format(y, left_pane_width-left_pane_padding)
+	y = y + 0.82
 
 	if #filtered_pages == 0 then
 		fs[#fs + 1] = "label[0.1,0.41;"

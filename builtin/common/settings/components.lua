@@ -118,6 +118,15 @@ local function make_field(converter, validator, stringifier)
 
 				local fs = ("field[0,0.3;%f,0.8;%s;%s;%s]"):format(
 					avail_w, setting.name, get_label(setting), core.formspec_escape(value))
+				if setting.min and setting.max then
+					local num = tonumber(value) or tonumber(setting.default) or setting.min
+					local frac = (num - setting.min) / (setting.max - setting.min)
+					fs = fs .. ("style[sld_%s;bgcolor=#3C8527]"):format(setting.name)
+					fs = fs .. ("scrollbaroptions[min=0;max=1000;smallstep=10;largestep=100]")
+					fs = fs .. ("scrollbar[0,1.15;%f,0.35;horizontal;sld_%s;%d]"):format(
+						avail_w, setting.name, math.floor(frac * 1000))
+					return fs, 1.6
+				end
 				fs = fs .. ("field_enter_after_edit[%s;true]"):format(setting.name)
 				fs = fs .. ("field_close_on_enter[%s;false]"):format(setting.name) -- for pause menu env
 
@@ -212,14 +221,30 @@ function make.enum(setting)
 
 			local selected_idx = table.indexof(setting.values, value)
 			local fs = "label[0,0.1;" .. get_label(setting) .. "]"
-
+			if #setting.values <= 4 then
+				local bw = avail_w / #setting.values
+				for i, option in ipairs(setting.values) do
+					local cor = option == value and "#3C8527" or "#6E6E6E"
+					fs = fs .. ("style[enu_%s_%d;bgimg=;bgcolor=%s;textcolor=#FFFFFF]")
+						:format(setting.name, i, cor)
+					fs = fs .. ("button[%f,0.35;%f,0.7;enu_%s_%d;%s]")
+						:format((i - 1) * bw, bw - 0.1, setting.name, i,
+							core.formspec_escape(labels[option] or option))
+				end
+				return fs, 1.2
+			end
 			fs = fs .. ("dropdown[0,0.3;%f,0.8;%s;%s;%d;true]"):format(
 				avail_w, setting.name, table.concat(items, ","), selected_idx, value)
-
 			return fs, 1.1
 		end,
 
 		on_submit = function(self, fields)
+			for i, option in ipairs(setting.values) do
+				if fields[("enu_%s_%d"):format(setting.name, i)] then
+					core.settings:set(setting.name, option)
+					return true
+				end
+			end
 			local old_value = core.settings:get(setting.name) or setting.default
 			local idx = tonumber(fields[setting.name]) or 0
 			local value = setting.values[idx]
