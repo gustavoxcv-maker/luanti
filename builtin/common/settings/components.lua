@@ -1,3 +1,4 @@
+local defaulttexturedir = core.get_texturedir() .. DIR_DELIM
 -- Luanti
 -- Copyright (C) 2022 rubenwardy
 -- SPDX-License-Identifier: LGPL-2.1-or-later
@@ -178,11 +179,10 @@ function make.bool(setting)
 			local value = core.settings:get_bool(setting.name, core.is_yes(setting.default))
 			self.resettable = core.settings:has(setting.name)
 
-			local cor = value and "#3C8527" or "#6E6E6E"
 			local fs = ("label[0,0.45;%s]"):format(core.formspec_escape(get_label(setting)))
-			fs = fs .. ("style[tog_%s;bgimg=;bgcolor=%s;textcolor=#FFFFFF]"):format(setting.name, cor)
-			fs = fs .. ("button[%f,0.1;1.6,0.7;tog_%s;%s]"):format(
-				avail_w - 1.6, setting.name, value and "I" or "O")
+			local img = value and "ui_interruptor_on.png" or "ui_interruptor_off.png"
+			fs = fs .. ("image_button[%f,0.1;1.6,0.8;%s;tog_%s;]"):format(
+				avail_w - 1.6, core.formspec_escape(defaulttexturedir .. img), setting.name)
 			return fs, 0.9
 		end,
 

@@ -556,6 +556,7 @@ local function get_formspec(dialogdata)
 		"style_type[button;border=false;bgcolor=#3333]",
 		"style_type[button:hover;border=false;bgcolor=#6663]",
 		"style_type[button;textcolor=#FFFFFF]",
+		"style[back;border=false;bgimg=;bgcolor=#0000;textcolor=#222222]",
 	}
 
 	local y = 0
