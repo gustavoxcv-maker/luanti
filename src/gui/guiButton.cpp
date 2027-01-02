@@ -328,7 +328,7 @@ void GUIButton::draw()
 		if (!ClickFlash) {
 			core::rect<s32> barra(rect.UpperLeftCorner.X + borda, parte.LowerRightCorner.Y, rect.LowerRightCorner.X - borda, rect.LowerRightCorner.Y - borda);
 			driver->draw2DRectangle(video::SColor(255, 90, 90, 90), barra, &AbsoluteClippingRect);
-			driver->draw2DRectangle(preto, core::rect<s32>(barra.UpperLeftCorner.X, barra.UpperLeftCorner.Y, barra.LowerRightCorner.X, barra.UpperLeftCorner.Y + borda / 2), &AbsoluteClippingRect);
+			driver->draw2DRectangle(preto, core::rect<s32>(barra.UpperLeftCorner.X, barra.UpperLeftCorner.Y, barra.LowerRightCorner.X, barra.UpperLeftCorner.Y + 1), &AbsoluteClippingRect);
 		}
 	}
 	else if ( ButtonImages[(u32)imageState].Texture )
@@ -392,13 +392,16 @@ void GUIButton::draw()
 		}
 	}
 
-	if (ClickFlash) {
+	{
 		core::rect<s32> salvo = AbsoluteRect;
-		AbsoluteRect = rect;
+		core::rect<s32> texto = rect;
+		if (!ClickFlash && ButtonImages[(u32)imageState].Texture && BgMiddle.getArea() != 0)
+			texto.LowerRightCorner.Y -= barra_h;
+		AbsoluteRect = texto;
+		if (ClickFlash && StaticText) StaticText->setOverrideColor(video::SColor(255,255,255,255));
 		IGUIElement::draw();
+		if (ClickFlash && StaticText) StaticText->setOverrideColor(OverrideColor);
 		AbsoluteRect = salvo;
-	} else {
-		IGUIElement::draw();
 	}
 }
 
